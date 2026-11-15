@@ -845,7 +845,33 @@ const SLIDES_KO = [
       'V_{DC,ICP} \\approx -10 \\text{ to } -100\\,V \\;\\; (\\text{Bias RF}) \\quad \\ll \\quad V_{DC,CCP} \\approx -200 \\text{ to } -500\\,V \\;\\; (A_g/A_p)',
     ],
     classroom: `ICP in Dry Etch 공정 이해 점검:\n1. Chapter 2(CCP Etch)와 Chapter 4(ICP Etch) 모두 V_DC로 이온을 가속하지만, V_DC를 만드는 메커니즘과 그 크기가 어떻게 다른지 설명하세요.\n2. "Source RF만 있고 Bias RF가 없는 ICP"에서 Chuck의 전위는 왜 −수~20V의 Floating Potential에 불과합니까?\n3. Al + 3Cl· → AlCl₃ 반응이 SiO₂ + 4F· → SiF₄ 반응과 비교하여 "이온 충격 없이도 자발적으로 진행"되는 이유는 무엇입니까?\n4. BCl₃가 Cl₂/Ar과 함께 사용되는 이유 두 가지(Cl· 공급 외)를 설명하세요.\n5. ICP의 Source RF·Bias RF "독립 제어"가 실제 공정 레시피 설계에서 어떤 실용적 장점을 제공합니까?`,
-    connections: ['m31', 'm32', 'm35', 'm36'],
+    connections: ['m31', 'm32', 'm37', 'm35', 'm36'],
+  },
+
+  // ── Chapter 4 Application: Multi-zone ICP Source ─────────────
+  {
+    id: 'm37', chapter: 'Chapter 4 · App', era: 'icp',
+    name: 'ICP Application — Multi-zone ICP Source',
+    nameKr: 'ICP Application — Multi-zone ICP Source (Inner/Outer Coil 전류비 제어)',
+    period: 'Center-to-Edge 균일도 · RF Power Splitting(TCCT) · 2-RFG 독립 구동 · Parallel Antenna · 위상 제어',
+    tags: ['Multi-zone ICP', 'Inner/Outer Coil', 'TCCT', 'Power Splitter', 'Center-to-Edge'],
+    quote: 'Source 전력을 올리면 밀도 분포의 크기가 커질 뿐 모양은 거의 그대로입니다. 모양을 바꾸려면 어디에 전력을 넣는지, 곧 코일 구역 사이의 분배를 바꿔야 합니다.',
+    quoteAttr: '— Multi-zone ICP Source 설계의 출발점',
+    bio: `Chapter 4의 ICP는 Coil 하나가 Source RF를 받는 구조로 설명했습니다. 실제 양산 장비의 Source Coil은 대부분 <b>Inner Coil과 Outer Coil 두 구역(zone) 이상으로 나뉘어</b> 있습니다. 이런 Source를 <b>Multi-zone ICP Source</b>라고 부르고, 구역 사이의 전류비를 조절해 웨이퍼 <b>중심-가장자리(Center-to-Edge) 균일도</b>를 맞춥니다.\n\n<b>왜 나누는가?</b> ICP 전력은 Coil 바로 아래 1~2 cm의 skin layer에서 흡수됩니다. 고리 모양 Coil은 고리 모양으로 전력을 흡수하고, 확산이 그 고리를 다 메우지 못하면 웨이퍼 위 밀도는 중심과 가장자리가 낮은 <b>M-shape</b>가 됩니다. 압력을 낮추면 완화되지만 압력은 선택비·이온 에너지·라디칼 조성과 묶여 있으므로, 압력과 독립적인 <b>공간 분배 노브</b>가 필요합니다.\n\n이 모듈은 코일을 나누는 세 가지 구조 — <b>A. RF Generator 1대 + Power Splitter(Lam TCP의 TCCT)</b>, <b>B. RF Generator 2대 독립 구동(AMAT Ultima HDP-CVD)</b>, <b>C. 대면적 FPD용 Parallel Antenna</b> — 와 최근 확장 기술인 <b>D. 위상 제어·Split Inner·3-zone Coil</b>을 2D 회로·단면과 Powered/Grounded 결선이 보이는 3D 모델로 비교합니다. 아래 실험실의 각 탭에서 VVC·전력·위상을 직접 바꿔 밀도 분포가 어떻게 달라지는지 확인하십시오.`,
+    theories: [
+      { year: 'A · RF Power Splitting', name: '공통 노드의 전류 분배기 — I_in/I_out = |Z_out|/|Z_in|', desc: 'RF Matcher 출력단의 공통 노드에서 Inner/Outer 두 가지가 같은 전압을 받으므로 전류는 각 가지 임피던스에 반비례합니다. Outer 가지의 VVC로 직렬 리액턴스를 바꾸면 전류비(Lam: TCCT ratio, 약 0.1~1.5)가 바뀝니다. 커패시터가 없으면 인덕턴스가 작은 Inner Coil로 전류가 몰립니다. VVC를 돌리면 RF Matcher가 보는 부하 Z_node도 함께 움직이므로 두 정합 루프가 상호작용합니다.' },
+      { year: 'B · 2 RF Generator', name: '주파수 오프셋과 비간섭 합 — AMAT Ultima HDP-CVD', desc: 'Top Coil(약 1.7~1.9 MHz)과 Side Coil(약 1.9~2.1 MHz)을 RF Generator·RF Matcher 각 1세트로 구동하고 Bias는 13.56 MHz입니다. 주파수가 Δf만큼 다르면 간섭항이 1/Δf(수 µs) 주기로 진동해 시간 평균 0이 되므로, 두 RF Generator 전력이 독립 노브가 됩니다. 코일 사이 Ground Shield로 상호 결합을 줄입니다.' },
+      { year: 'C · Parallel Antenna', name: 'V = ωLI와 λ/4 — 대면적에서 코일을 병렬로 나누는 이유', desc: '2 m급 FPD Chamber에서 안테나를 직렬로 길게 이으면 L·안테나 전압이 커지고, 도체 길이가 λ/4(13.56 MHz에서 5.5 m)를 넘으면 정재파로 전류 마디가 생깁니다. 병렬 N가지로 나누면 L ≈ L_seg/N, 전압은 가지 하나의 ωL_seg·I로 내려가지만 급전 전류가 N배가 되고 가지별 전류 균형(가변 C)이 필요합니다.' },
+      { year: 'D · 위상 제어 · 다중 구역', name: '같은 주파수 코일은 전력이 아니라 전기장이 더해진다', desc: '한 RF Generator에서 나온 코일들은 같은 주파수·고정 위상이므로 흡수 전력은 |I_in·A_in + I_out·A_out·e^{jφ}|²입니다. 위상차 φ는 주로 코일 사이 영역의 흡수를 바꿉니다. 전력비 조절만으로 남는 M/W-shape를 다루기 위해 위상 제어(US 8,933,628), 3-coil(US 10,271,416), Split Inner Coil(US 10,211,030), 구역 간 Faraday Shield(US 9,293,353)가 이어졌습니다.' },
+    ],
+    showSim: 'icpapp',
+    equations: [
+      '\\frac{I_{in}}{I_{out}} = \\frac{|Z_{out}|}{|Z_{in}|}, \\quad Z_{out} = R_{out} + j\\left(\\omega L_{out} - \\frac{1}{\\omega C_{out}}\\right)',
+      '\\langle |E_1\\cos\\omega_1 t + E_2\\cos\\omega_2 t|^2 \\rangle = \\tfrac{1}{2}E_1^2 + \\tfrac{1}{2}E_2^2 \\quad (\\omega_1 \\neq \\omega_2)',
+      'P(r) \\propto \\left| I_{in}A_{in}(r) + I_{out}A_{out}(r)\\,e^{j\\varphi} \\right|^2',
+    ],
+    classroom: `ICP Application(Multi-zone ICP Source) 이해 점검:\n1. 단일 Spiral Coil ICP에서 웨이퍼 위 밀도가 M-shape가 되는 이유를 skin layer 흡수와 확산으로 설명하세요.\n2. Splitter에 커패시터가 없을 때 전류가 Inner Coil로 몰리는 이유는 무엇이며, VVC는 어느 가지에 두는 것이 유리합니까?\n3. Splitter VVC를 돌릴 때 RF Matcher의 반사 전력이 순간적으로 커질 수 있는 이유를 Z_node로 설명하세요.\n4. HDP-CVD에서 Top/Side RF Generator의 주파수를 다르게 두면 두 코일의 간섭항이 사라지는 이유는 무엇입니까?\n5. FPD 대면적 ICP에서 Serpentine 안테나 대신 병렬 안테나를 쓰는 이유 두 가지와, 그 대가로 생기는 문제를 설명하세요.\n6. "Inner/Outer 전력비만 맞추면 M-shape는 사라진다"는 주장이 틀린 이유를 위상(φ)과 E-field 합으로 설명하세요.`,
+    connections: ['m34', 'm36', 'm35'],
   },
 
   // ── Chapter 5: Remote Plasma Source ─────────────────────────
@@ -1018,7 +1044,30 @@ const SLIDES_EN = [
       'V_{DC,ICP} \\approx -10 \\text{ to } -100\\,V \\;\\; (\\text{Bias RF}) \\quad \\ll \\quad V_{DC,CCP} \\approx -200 \\text{ to } -500\\,V \\;\\; (A_g/A_p)',
     ],
     classroom: `ICP in Dry Etch Process Comprehension Check:\n1. Both Chapter 2 (CCP Etch) and Chapter 4 (ICP Etch) use V_DC to accelerate ions, but how do the mechanisms that produce V_DC — and its magnitude — differ?\n2. In an ICP with Source RF only (no Bias RF), why does the chuck potential sit at only a few to ~20 V (the floating potential)?\n3. Why does Al + 3Cl· → AlCl₃ proceed "spontaneously even without ion bombardment," compared with SiO₂ + 4F· → SiF₄?\n4. Name two reasons BCl₃ is used alongside Cl₂/Ar (beyond simply supplying Cl·).\n5. What practical advantage does ICP's "independent control" of Source RF and Bias RF provide when designing a real process recipe?`,
-    connections: ['m31', 'm32', 'm35', 'm36'],
+    connections: ['m31', 'm32', 'm37', 'm35', 'm36'],
+  },
+  {
+    id: 'm37', chapter: 'Chapter 4 · App', era: 'icp', name: 'ICP Application — Multi-zone ICP Source',
+    nameKr: 'ICP Application — Multi-zone ICP Source (Inner/Outer Coil Current Ratio Control)',
+    period: 'Center-to-Edge Uniformity · RF Power Splitting (TCCT) · Two Independent RFGs · Parallel Antenna · Phase Control',
+    tags: ['Multi-zone ICP', 'Inner/Outer Coil', 'TCCT', 'Power Splitter', 'Center-to-Edge'],
+    quote: 'More source power scales the size of the density profile; its shape barely changes. To change the shape you must change where the power goes — the split between coil zones.',
+    quoteAttr: '— The starting point of multi-zone ICP source design',
+    bio: `Chapter 4 described an ICP with one coil driven by Source RF. In production tools the source coil is almost always <b>divided into an Inner and an Outer zone (or more)</b>. Such a source is called a <b>multi-zone ICP source</b>, and the current ratio between zones is tuned to set <b>center-to-edge uniformity</b> on the wafer.\n\n<b>Why split it?</b> ICP power is absorbed in a skin layer 1–2 cm below the coil. A ring-shaped coil absorbs power in a ring, and when diffusion cannot fill it, the density over the wafer becomes an <b>M-shape</b>, low at the center and edge. Lower pressure helps, but pressure is tied to selectivity, ion energy and radical chemistry, so a <b>spatial knob independent of pressure</b> is needed.\n\nThis module compares three ways to split the coil — <b>A. one RF Generator + power splitter (TCCT in Lam TCP)</b>, <b>B. two independent RF Generators (AMAT Ultima HDP-CVD)</b>, <b>C. parallel antenna for large-area FPD</b> — and the recent extensions in <b>D. phase control, split inner coil and 3-zone coils</b>, with 2D circuits and cross-sections and 3D models that show the powered and grounded connections. Use each tab of the lab below to change VVC, power and phase and watch the density profile change.`,
+    theories: [
+      { year: 'A · RF Power Splitting', name: 'A current divider at a common node — I_in/I_out = |Z_out|/|Z_in|', desc: 'At the common node after the RF Matcher, the Inner and Outer branches see the same voltage, so each current is inversely proportional to its branch impedance. A VVC in the Outer branch changes its series reactance and the current ratio (Lam: TCCT ratio, about 0.1–1.5). Without a capacitor, current crowds into the lower-inductance Inner coil. Turning the VVC also moves Z_node, the load the RF Matcher sees, so the two matching loops interact.' },
+      { year: 'B · Two RF Generators', name: 'Frequency offset and incoherent sum — AMAT Ultima HDP-CVD', desc: 'The top coil (about 1.7–1.9 MHz) and side coil (about 1.9–2.1 MHz) each have their own RF Generator and RF Matcher; bias is 13.56 MHz. With a Δf offset the interference term oscillates with a 1/Δf period of a few µs and averages to zero, so the two generator powers act as independent knobs. A ground shield between the coils reduces mutual coupling.' },
+      { year: 'C · Parallel Antenna', name: 'V = ωLI and λ/4 — why large-area sources split into parallel branches', desc: 'In a 2 m-class FPD chamber, one long series antenna has high L and antenna voltage, and once its length passes λ/4 (5.5 m at 13.56 MHz) standing waves create current nodes. Splitting into N parallel branches gives L ≈ L_seg/N and drops the voltage to one branch\'s ωL_seg·I, at the cost of N times the feed current and the need to balance branch currents (variable C).' },
+      { year: 'D · Phase · More Zones', name: 'Coils at one frequency add fields, not powers', desc: 'Coils fed from one RF Generator share frequency and a fixed phase, so absorbed power is |I_in·A_in + I_out·A_out·e^{jφ}|². The phase difference φ mainly changes absorption between the coils. To handle the M/W-shape left after ratio tuning came phase control (US 8,933,628), 3-coil sources (US 10,271,416), the split inner coil (US 10,211,030) and zone-decoupling Faraday shields (US 9,293,353).' },
+    ],
+    showSim: 'icpapp',
+    equations: [
+      '\\frac{I_{in}}{I_{out}} = \\frac{|Z_{out}|}{|Z_{in}|}, \\quad Z_{out} = R_{out} + j\\left(\\omega L_{out} - \\frac{1}{\\omega C_{out}}\\right)',
+      '\\langle |E_1\\cos\\omega_1 t + E_2\\cos\\omega_2 t|^2 \\rangle = \\tfrac{1}{2}E_1^2 + \\tfrac{1}{2}E_2^2 \\quad (\\omega_1 \\neq \\omega_2)',
+      'P(r) \\propto \\left| I_{in}A_{in}(r) + I_{out}A_{out}(r)\\,e^{j\\varphi} \\right|^2',
+    ],
+    classroom: `ICP Application (Multi-zone ICP Source) Comprehension Check:\n1. Explain why a single spiral coil ICP gives an M-shaped density over the wafer, using skin-layer absorption and diffusion.\n2. Why does current crowd into the Inner coil when the splitter has no capacitor, and which branch is the better place for the VVC?\n3. Using Z_node, explain why the RF Matcher can see a reflected-power spike while the splitter VVC moves.\n4. Why does the interference term between the two coils vanish when the top and side RF Generators run at different frequencies in HDP-CVD?\n5. Give two reasons large-area FPD ICP uses parallel antennas instead of a serpentine antenna, and the problem this creates in return.\n6. Using phase (φ) and the E-field sum, explain why "set the Inner/Outer power ratio and the M-shape disappears" is wrong.`,
+    connections: ['m34', 'm36', 'm35'],
   },
   {
     id: 'm35', chapter: 'Chapter 5', era: 'rps', name: 'Remote Plasma Source',
@@ -1509,6 +1558,19 @@ function renderDetail(slide) {
         <iframe class="sim-embed-frame" src="sims/icp_al_etch_v5.html?lang=${isEn ? 'en' : 'ko'}" title="ICP Aluminum Etch Simulator" loading="lazy"></iframe>
         <div class="sim-embed-foot">
           <a href="sims/icp_al_etch_v5.html?lang=${isEn ? 'en' : 'ko'}" target="_blank" rel="noopener">${isEn ? 'Open simulator in new tab ↗' : '새 탭에서 시뮬레이터 열기 ↗'}</a>
+        </div>
+      </div>`;
+  } else if (slide.showSim === 'icpapp') {
+    simEmbedHtml = `
+      <div class="section-title">${T.sectionSim}</div>
+      <div class="sim-embed-wrap">
+        <div class="sim-embed-header">
+          <span class="sim-embed-badge">ICP APPLICATION</span>
+          <span class="sim-embed-title">${isEn ? 'Multi-zone ICP Source: Inner/Outer Coil Current Ratio Lab (2D · 3D)' : 'Multi-zone ICP Source: Inner/Outer Coil 전류비 실험실 (2D · 3D)'}</span>
+        </div>
+        <iframe class="sim-embed-frame" style="height:1100px;background:#F6F5F9" src="sims/icp_multizone_source_v1.html?lang=${isEn ? 'en' : 'ko'}&theme=light" title="Multi-zone ICP Source Lab" loading="lazy"></iframe>
+        <div class="sim-embed-foot">
+          <a href="sims/icp_multizone_source_v1.html?lang=${isEn ? 'en' : 'ko'}" target="_blank" rel="noopener">${isEn ? 'Open in new tab ↗' : '새 탭에서 열기 ↗'}</a>
         </div>
       </div>`;
   } else if (slide.showSim === 'rps') {

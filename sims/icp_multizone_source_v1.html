@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multi-zone ICP Source</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky tab rail over a lab bench — figure (2D/3D) left, knobs + readouts right, profile chart and lecture notes below. */
+:root{
+  --bg:#F6F5F9; --card:#FFFFFF; --fg:#1B1726; --muted:#5F5A6E; --line:#E3E0EA;
+  --accent:#7030A0; --accent-lt:#F0E8F8;
+  --amber:#C9720C; --amber-lt:#FFF1DE; --blue:#1E5FBF; --blue-lt:#E8F0FB;
+  --green:#0F8C50; --green-lt:#E6F4ED; --coral:#B8613F; --coral-lt:#FCF1EC;
+  --c-inner:#D9861C; --c-outer:#1F9DB5; --c-mid:#8E58C6; --copper:#B87333;
+  --stage:#0B0E17; --stage-fg:#D9DCE8; --on-accent:#FFFFFF;
+  --font-body:'Google Sans','Gowun Batang',ui-serif,Georgia,serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121019; --card:#1B1824; --fg:#ECE9F3; --muted:#A39DB3; --line:#2E2A3A;
+  --accent:#B98AE0; --accent-lt:#2A2138;
+  --amber:#F2A541; --amber-lt:#33260F; --blue:#7FA8F0; --blue-lt:#172338;
+  --green:#4CC38A; --green-lt:#12281D; --coral:#E89474; --coral-lt:#2E1C16;
+  --c-inner:#F2A541; --c-outer:#4CC3D9; --c-mid:#B98AE0; --copper:#D08A4A;
+  --stage:#07090F; --stage-fg:#D9DCE8; --on-accent:#1B1024; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#121019; --card:#1B1824; --fg:#ECE9F3; --muted:#A39DB3; --line:#2E2A3A;
+  --accent:#B98AE0; --accent-lt:#2A2138;
+  --amber:#F2A541; --amber-lt:#33260F; --blue:#7FA8F0; --blue-lt:#172338;
+  --green:#4CC38A; --green-lt:#12281D; --coral:#E89474; --coral-lt:#2E1C16;
+  --c-inner:#F2A541; --c-outer:#4CC3D9; --c-mid:#B98AE0; --copper:#D08A4A;
+  --stage:#07090F; --stage-fg:#D9DCE8; --on-accent:#1B1024; color-scheme:dark;}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.7;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding-block:28px 18px}
+.badge{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);background:var(--accent-lt);padding:4px 12px;border-radius:20px;display:inline-block}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.3;margin:12px 0 6px;text-wrap:balance;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:72ch}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:8px}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;font:inherit;font-size:13.5px;border:1px solid transparent;background:transparent;color:var(--muted);padding:7px 14px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.tab .k{font-family:var(--font-mono);font-size:11px;font-weight:700;margin-right:6px;color:var(--accent)}
+.tab:hover{color:var(--fg);background:var(--card)}
+.tab[aria-selected="true"]{color:var(--fg);background:var(--card);border-color:var(--line);font-weight:700}
+.tab:focus-visible,.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-block:22px 60px}
+.panel-head{margin-bottom:18px}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:600}
+h2{font-size:clamp(20px,2.6vw,26px);margin:4px 0 6px;line-height:1.35;text-wrap:balance}
+.lede{color:var(--muted);margin:0;max-width:78ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:880px){.lab{grid-template-columns:minmax(0,1fr)}}
+.fig,.ctrl,.chart-card,.note-card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig{padding:14px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px;margin-bottom:12px;background:var(--bg)}
+.seg button{font:inherit;font-size:12.5px;border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.view svg{width:100%;height:auto;display:block}
+.v2d{display:grid;gap:12px}
+.v2d.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:600px){.v2d.two{grid-template-columns:minmax(0,1fr)}}
+.figcap{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
+.stage3d{width:100%;aspect-ratio:4/3;max-width:100%;background:var(--stage);border-radius:10px;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+.stage3d canvas{display:block;width:100%!important;height:100%!important}
+.stage3d .legend3d{position:absolute;left:10px;bottom:8px;font-family:var(--font-mono);font-size:11px;color:var(--stage-fg);opacity:.85;pointer-events:none}
+.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+.heat{width:100%;aspect-ratio:23/20;max-width:100%;display:block;border-radius:10px;background:var(--stage)}
+.ctrl{padding:16px;display:grid;gap:14px;min-width:0}
+.ctrl h3{margin:0;font-size:14px}
+.sl{display:grid;gap:4px}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.sl label output{font-family:var(--font-mono);font-size:12.5px;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.sl .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);padding:6px 11px;border-radius:8px;cursor:pointer}
+.btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-lt);font-weight:700}
+.ro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0}
+.ro .k{display:block;font-size:12px;color:var(--muted)}
+.ro .v{font-family:var(--font-mono);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.ro.hl .v{color:var(--accent)}
+.chart-card{padding:14px 16px;margin-top:18px}
+.chart-card canvas{width:100%;height:230px;display:block}
+.chart-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
+.chart-head h3{margin:0;font-size:14px}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.lg i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.lg i.dash{background:repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px)!important;color:var(--muted)}
+.model-note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+@media (max-width:760px){.notes{grid-template-columns:minmax(0,1fr)}}
+.note-card{padding:16px 18px;min-width:0}
+.note-card.wide{grid-column:1/-1}
+.note-card h3{margin:0 0 8px;font-size:15px}
+.note-card p,.note-card li{font-size:14px}
+.note-card p{margin:0 0 8px}
+.note-card ul{margin:0;padding-left:18px}
+.callout{border-radius:12px;padding:14px 16px;border:1px solid var(--line);min-width:0}
+.callout .t{font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.06em;margin-bottom:4px;display:block}
+.callout p{margin:0 0 6px;font-size:14px}
+.callout p:last-child{margin:0}
+.c-amber{background:var(--amber-lt);border-color:color-mix(in srgb,var(--amber) 35%,transparent)} .c-amber .t{color:var(--amber)}
+.c-blue{background:var(--blue-lt);border-color:color-mix(in srgb,var(--blue) 30%,transparent)} .c-blue .t{color:var(--blue)}
+.c-green{background:var(--green-lt);border-color:color-mix(in srgb,var(--green) 30%,transparent)} .c-green .t{color:var(--green)}
+.c-purple{background:var(--accent-lt);border-color:color-mix(in srgb,var(--accent) 30%,transparent)} .c-purple .t{color:var(--accent)}
+.formula{font-family:var(--font-body);font-size:17px;text-align:center;padding:10px;background:var(--bg);border-radius:10px;margin:8px 0;overflow-x:auto;white-space:nowrap}
+.formula sub,.formula sup{font-size:.62em}
+.formula .hl{color:var(--accent);font-weight:700}
+.im{white-space:nowrap}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-family:var(--font-mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--accent-lt);color:var(--accent);white-space:nowrap}
+.pill.b{background:var(--blue-lt);color:var(--blue)} .pill.c{background:var(--green-lt);color:var(--green)} .pill.d{background:var(--coral-lt);color:var(--coral)}
+.src{font-size:13px;columns:2;column-gap:28px;padding-left:18px}
+@media (max-width:760px){.src{columns:1}}
+.src li{break-inside:avoid;margin-bottom:4px}
+a{color:var(--accent)}
+.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-block:16px 30px;margin-top:30px}
+/* svg tokens */
+.s-ln{stroke:var(--fg);fill:none;stroke-width:1.6}
+.s-mu{stroke:var(--muted);fill:none;stroke-width:1.2}
+.s-box{fill:var(--bg);stroke:var(--fg);stroke-width:1.4}
+.s-tx{fill:var(--fg);font-family:var(--font-body);font-size:12px}
+.s-tm{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+.s-mono{fill:var(--accent);font-family:var(--font-mono);font-size:11.5px;font-weight:600}
+.s-win{fill:var(--blue);opacity:.18}
+.s-wafer{fill:var(--muted)}
+.s-cu{fill:var(--copper)}
+.s-acc{fill:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html[data-lang="ko"] .t-en,html[data-lang="en"] .t-ko{display:none!important}
+html:not([data-lang]) .t-en{display:none!important}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.pill-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card);gap:2px}
+.tg{font:inherit;font-size:12px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:5px 12px;border-radius:999px;cursor:pointer}
+.tg.on{background:var(--accent);color:var(--on-accent)}
+.tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.h1-sub{display:block;font-size:.58em;font-weight:500;color:var(--muted);margin-top:6px;letter-spacing:0}
+</style>
+<script>
+(function(){var d=document.documentElement,l='ko',t=null;try{l=localStorage.getItem('icp-lang')||'ko';t=localStorage.getItem('icp-theme');}catch(e){}
+var q=new URLSearchParams(location.search);if(q.get('lang')==='en'||q.get('lang')==='ko')l=q.get('lang');if(q.get('theme')==='light'||q.get('theme')==='dark')t=q.get('theme');
+d.setAttribute('data-lang',l);d.setAttribute('lang',l);if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();
+</script>
+
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="topbar">
+    <span class="badge">BENEDU INSIGHT · PLASMA &amp; RF · ICP APPLICATION</span>
+    <div class="toggles">
+      <div class="pill-toggle" role="group" aria-label="Language">
+        <button class="tg" data-lang-set="ko">KO</button><button class="tg" data-lang-set="en">EN</button>
+      </div>
+      <div class="pill-toggle" role="group" aria-label="Theme">
+        <button class="tg" data-theme-set="light"><span class="t-ko">라이트</span><span class="t-en">Light</span></button><button class="tg" data-theme-set="dark"><span class="t-ko">다크</span><span class="t-en">Dark</span></button>
+      </div>
+    </div>
+  </div>
+  <h1>Multi-zone ICP Source<br><span class="h1-sub"><span class="t-ko">Inner/Outer Coil 전류비(Center-to-Edge) 제어</span><span class="t-en">Inner/Outer Coil Current Ratio (Center-to-Edge) Control</span></span></h1>
+  <p class="sub t-ko">하나의 RF 전력을 두 개 이상의 코일 구역(zone)에 나누는 세 가지 구조(RF Power Splitting, 2-RFG 독립 구동, Parallel Antenna)와 최근 확장 기술을 2D 회로·단면과 3D 모델로 비교합니다. 각 탭의 시뮬레이터로 전류비·전력·위상을 바꿔 웨이퍼 위 밀도 분포가 어떻게 바뀌는지 확인할 수 있습니다.</p>
+  <p class="sub t-en">Three ways to distribute RF power across two or more coil zones (RF power splitting, two independent RF generators, parallel antenna) plus recent extensions, compared with 2D circuits and cross-sections and 3D models. Each tab has a simulator: change current ratio, power and phase and watch the density profile over the wafer.</p>
+</header>
+</div>
+
+<nav class="tabs" aria-label="Lecture tabs">
+  <div class="wrap"><div class="tabrow" role="tablist">
+    <button class="tab" role="tab" data-tab="overview"><span class="k">00</span><span class="t-ko">왜 나누는가</span><span class="t-en">Why split</span></button>
+    <button class="tab" role="tab" data-tab="splitter"><span class="k">A</span>1 RFG + Power Splitter</button>
+    <button class="tab" role="tab" data-tab="dual-rfg"><span class="k">B</span><span class="t-ko">2 RFG 독립 구동</span><span class="t-en">2 independent RFGs</span></button>
+    <button class="tab" role="tab" data-tab="parallel"><span class="k">C</span>Parallel Antenna</button>
+    <button class="tab" role="tab" data-tab="phase"><span class="k">D</span><span class="t-ko">위상 제어 · 다중 구역</span><span class="t-en">Phase · more zones</span></button>
+    <button class="tab" role="tab" data-tab="cases"><span class="k">CASE</span><span class="t-ko">적용 장비 · 근거</span><span class="t-en">Tools · evidence</span></button>
+  </div></div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= OVERVIEW ================= -->
+<section class="panel" id="p-overview" data-panel="overview" role="tabpanel">
+  <div class="panel-head">
+    <span class="eyebrow">00 · BACKGROUND</span>
+    <h2><span class="t-ko">단일 코일 ICP는 웨이퍼 중심이 비는 M-shape를 만든다</span><span class="t-en">A single-coil ICP leaves the wafer center short: the M-shape</span></h2>
+    <p class="lede t-ko">ICP의 전력은 코일 바로 아래, 두께 1~2 cm의 skin layer에서 흡수됩니다. 코일이 고리 모양이면 흡수도 고리 모양으로 일어나고, 확산이 그 고리를 다 메우지 못하면 웨이퍼 위 밀도는 중심과 가장자리가 낮고 그 사이가 높은 M자가 됩니다.</p>
+    <p class="lede t-en">ICP power is absorbed in a skin layer 1–2 cm thick just below the coil. A ring-shaped coil gives ring-shaped absorption, and when diffusion cannot fill the ring, the density over the wafer is low at the center and edge and high in between: an M.</p>
+  </div>
+  <div class="lab">
+    <div class="fig">
+      <div class="seg" role="group" aria-label="View"><button data-view="2d" class="on"><span class="t-ko">2D 단면</span><span class="t-en">2D section</span></button><button data-view="3d"><span class="t-ko">3D 모델</span><span class="t-en">3D model</span></button></div>
+      <div class="view v2d">
+        <div><p class="figcap">CROSS-SECTION · <span class="t-ko">단일 Spiral Coil ICP (Ø300 mm Wafer)</span><span class="t-en">single spiral coil ICP (Ø300 mm wafer)</span></p><div id="svg-ov"></div></div>
+      </div>
+      <div class="view v3d" hidden><div class="stage3d" data-scene="overview"><div class="legend3d"><span class="t-ko">빨강 = Powered(RF) · 회색 = Grounded · 보라 = 플라즈마 밀도</span><span class="t-en">red = powered (RF) · gray = grounded · violet = plasma density</span></div></div><p class="hint"><span class="t-ko">드래그해서 회전, 휠로 확대합니다.</span><span class="t-en">Drag to rotate, scroll to zoom.</span></p></div>
+    </div>
+    <div class="ctrl">
+      <h3><span class="t-ko">확산 길이(압력) 바꿔 보기</span><span class="t-en">Change the diffusion length (pressure)</span></h3>
+      <div class="sl"><label for="ov-sig"><span><span class="t-ko">확산 길이</span><span class="t-en">Diffusion length</span> σ</span> <output id="ov-sig-o"></output></label>
+        <input type="range" id="ov-sig" min="25" max="90" step="1" value="40">
+        <div class="ends"><span><span class="t-ko">고압 (확산 짧음)</span><span class="t-en">high pressure (short)</span></span><span><span class="t-ko">저압 (확산 김)</span><span class="t-en">low pressure (long)</span></span></div></div>
+      <div class="ro-grid">
+        <div class="ro hl"><span class="k"><span class="t-ko">웨이퍼 균일도 (±)</span><span class="t-en">Wafer uniformity (±)</span></span><span class="v" id="ov-u"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">중심 / 최대 밀도</span><span class="t-en">Center / peak density</span></span><span class="v" id="ov-c"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">최대 밀도 위치</span><span class="t-en">Peak position</span></span><span class="v" id="ov-pk"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">Inner/Outer 분할(A탭 기본값)</span><span class="t-en">Inner/Outer split (tab A default)</span></span><span class="v" id="ov-ua"></span></div>
+      </div>
+      <div class="callout c-blue"><span class="t"><span class="t-ko">현장 메모</span><span class="t-en">FIELD NOTE</span></span>
+        <p class="t-ko">압력을 낮추면 확산이 길어져 M-shape가 완화되지만, 압력은 식각 선택비·이온 에너지 분포·라디칼 조성과 함께 묶인 변수입니다. 균일도만 보고 압력을 고를 수 없기 때문에 <b>압력과 독립적인 공간 분배 노브</b>가 필요해졌습니다.</p>
+        <p class="t-en">Lower pressure lengthens diffusion and softens the M-shape, but pressure is tied to selectivity, ion energy distribution and radical chemistry. You cannot pick pressure for uniformity alone, so a <b>spatial knob independent of pressure</b> was needed.</p></div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3><span class="t-ko">웨이퍼 위 상대 이온 밀도 (반경 방향)</span><span class="t-en">Relative ion density over the wafer (radial)</span></h3>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span class="t-ko">단일 코일</span><span class="t-en">single coil</span></span><span><i class="dash"></i><span class="t-ko">Inner/Outer 분할 코일 (A탭 기본값)</span><span class="t-en">Inner/Outer split coil (tab A default)</span></span></div></div>
+    <canvas id="ch-overview"></canvas>
+    <p class="model-note t-ko">단순화 모델: 코일 루프의 벡터 퍼텐셜로 skin layer의 |E|²를 구하고, 가우시안 확산과 벽 손실을 곱해 웨이퍼 높이의 밀도로 근사했습니다. 경향을 보기 위한 정성 모델입니다.</p>
+    <p class="model-note t-en">Simplified model: |E|² in the skin layer from the vector potential of the coil loops, then Gaussian diffusion and wall loss to estimate density at wafer height. Qualitative, for trends only.</p>
+  </div>
+  <div class="notes">
+    <div class="note-card wide">
+      <h3><span class="t-ko">코일을 나누는 세 가지 구조</span><span class="t-en">Three ways to split the coil</span></h3>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th><span class="t-ko">구분</span><span class="t-en">Type</span></th><th><span class="t-ko">구조</span><span class="t-en">Structure</span></th><th><span class="t-ko">무엇을 해결하나</span><span class="t-en">What it solves</span></th><th><span class="t-ko">대표 적용</span><span class="t-en">Typical use</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">A</span></td><td><span class="t-ko">RF Generator 1대 → RF Matcher → Power Splitter(VVC) → Inner/Outer Coil</span><span class="t-en">One RF Generator → RF Matcher → power splitter (VVC) → Inner/Outer coil</span></td><td><span class="t-ko">중심-가장자리 밀도 비를 레시피마다 조절 (M-shape 보정)</span><span class="t-en">Center-to-edge density ratio set per recipe (M-shape correction)</span></td><td><span class="t-ko">Lam TCP의 TCCT, AMAT DPS 계열 Conductor Etch</span><span class="t-en">Lam TCP with TCCT, AMAT DPS-family conductor etch</span></td></tr>
+          <tr><td><span class="pill b">B</span></td><td><span class="t-ko">RF Generator 2대, RF Matcher 2대가 Top/Side Coil을 따로 구동 (주파수 오프셋)</span><span class="t-en">Two RF Generators and two RF Matchers drive top and side coils separately (frequency offset)</span></td><td><span class="t-ko">두 구역 전력을 완전히 독립 제어, 코일 간 간섭 회피</span><span class="t-en">Fully independent zone power, no coil-to-coil interference</span></td><td>AMAT Ultima HDP-CVD (Gap-fill)</td></tr>
+          <tr><td><span class="pill c">C</span></td><td><span class="t-ko">긴 안테나 하나를 병렬 가지 N개로 분할 (+ 가지별 가변 C)</span><span class="t-en">One long antenna split into N parallel branches (+ variable C per branch)</span></td><td><span class="t-ko">인덕턴스·안테나 전압·정재파를 낮춰 대면적으로 확장</span><span class="t-en">Lower inductance, antenna voltage and standing wave to scale to large area</span></td><td><span class="t-ko">FPD(TFT-LCD/OLED) 대면적 건식식각</span><span class="t-en">Large-area FPD (TFT-LCD/OLED) dry etch</span></td></tr>
+          <tr><td><span class="pill d">D</span></td><td><span class="t-ko">A의 확장: 위상 제어, Split Inner, 3-zone Coil, 구역 간 Faraday Shield</span><span class="t-en">Extensions of A: phase control, split inner, 3-zone coil, zone-decoupling Faraday shield</span></td><td><span class="t-ko">전력비만으로 남는 M/W-shape, 고종횡비 식각의 BCD·깊이 균일도</span><span class="t-en">M/W-shape left after ratio tuning; BCD and depth uniformity in high-aspect-ratio etch</span></td><td><span class="t-ko">AMAT·Lam 최근 특허군</span><span class="t-en">Recent AMAT and Lam patents</span></td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해 ①</span><span class="t-en">MISCONCEPTION ①</span></span>
+      <p class="t-ko">"Source 전력을 올리면 균일도가 좋아진다."</p><p class="t-ko">전력을 올리면 밀도 분포의 <b>크기</b>가 커질 뿐 <b>모양</b>은 거의 그대로입니다. 모양을 바꾸려면 어디에 전력을 넣는지, 곧 코일 구역 사이의 분배를 바꿔야 합니다.</p>
+      <p class="t-en">"More source power improves uniformity."</p><p class="t-en">More power scales the <b>size</b> of the density profile; its <b>shape</b> barely changes. To change the shape you must change where the power goes, that is, the split between coil zones.</p></div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해 ②</span><span class="t-en">MISCONCEPTION ②</span></span>
+      <p class="t-ko">"Inner/Outer 전력비만 맞추면 M-shape는 사라진다."</p><p class="t-ko">AMAT 특허(US 8,956,500 계열)는 전력비 조절만으로는 M-shape를 <b>완전히 없앨 수 없다</b>고 적고, 원인의 일부를 두 코일 사이 자기장의 상쇄 간섭으로 봅니다. 그래서 위상 제어와 코일 형상 변경이 이어졌습니다 (D탭).</p>
+      <p class="t-en">"Set the Inner/Outer power ratio and the M-shape disappears."</p><p class="t-en">AMAT patents (US 8,956,500 family) state that ratio tuning alone <b>cannot fully remove</b> the M-shape and attribute part of it to destructive interference of the fields between the coils. Phase control and coil geometry changes followed (tab D).</p></div>
+  </div>
+</section>
+
+<!-- ================= A: SPLITTER ================= -->
+<section class="panel" id="p-splitter" data-panel="splitter" role="tabpanel" hidden>
+  <div class="panel-head">
+    <span class="eyebrow">A · ONE RF GENERATOR + POWER SPLITTER (TCCT)</span>
+    <h2><span class="t-ko">RF Matcher 뒤의 공통 노드에서 두 가지의 임피던스 비가 전류비를 정한다</span><span class="t-en">After the RF Matcher, the impedance ratio of two branches sets the current ratio</span></h2>
+    <p class="lede t-ko">RF Generator 한 대의 전력을 RF Matcher 출력단에서 Inner와 Outer 두 가지로 나눕니다. 두 가지는 같은 전압을 받으므로 전류는 각 가지 임피던스에 반비례합니다. 한쪽 가지의 VVC를 돌려 리액턴스를 바꾸면 전류비가 바뀝니다. Lam은 이 비율을 TCCT ratio라고 부릅니다.</p>
+    <p class="lede t-en">One RF Generator's power is split at the RF Matcher output into an Inner and an Outer branch. Both branches see the same voltage, so each current is inversely proportional to its branch impedance. Turning the VVC in one branch changes its reactance and the current ratio. Lam calls this the TCCT ratio.</p>
+  </div>
+  <div class="lab">
+    <div class="fig">
+      <div class="seg" role="group" aria-label="View"><button data-view="2d" class="on"><span class="t-ko">2D 회로 · 평면</span><span class="t-en">2D circuit · plan</span></button><button data-view="3d"><span class="t-ko">3D 모델</span><span class="t-en">3D model</span></button></div>
+      <div class="view v2d">
+        <div><p class="figcap">EQUIVALENT CIRCUIT · <span class="t-ko">공통 노드 전류 분배</span><span class="t-en">current division at a common node</span></p><div id="svg-sp-cir"></div></div>
+        <div><p class="figcap">TOP VIEW · <span class="t-ko">선 굵기 = 코일 전류</span><span class="t-en">line width = coil current</span></p><div id="svg-sp-top"></div></div>
+      </div>
+      <div class="view v3d" hidden><div class="stage3d" data-scene="splitter"><div class="legend3d"><span class="t-ko">주황 = Inner · 청록 = Outer · 빨강 리드 = Powered · 회색 리드 = Grounded</span><span class="t-en">orange = Inner · cyan = Outer · red lead = powered · gray lead = grounded</span></div></div><p class="hint"><span class="t-ko">드래그해서 회전, 휠로 확대합니다.</span><span class="t-en">Drag to rotate, scroll to zoom.</span></p></div>
+    </div>
+    <div class="ctrl">
+      <h3><span class="t-ko">Outer 가지 VVC 돌려 보기</span><span class="t-en">Turn the Outer-branch VVC</span></h3>
+      <div class="sl"><label for="sp-c"><span><span class="t-ko">VVC 용량</span><span class="t-en">VVC capacitance</span> C<sub>out</sub></span> <output id="sp-c-o"></output></label>
+        <input type="range" id="sp-c" min="75" max="700" step="1" value="250">
+        <div class="ends"><span><span class="t-ko">75 pF · Outer 공진 근처 (Outer 전류↑)</span><span class="t-en">75 pF · near Outer resonance (Outer current↑)</span></span><span>700 pF</span></div></div>
+      <div class="radios"><button class="btn" id="sp-best"><span class="t-ko">균일도 최적점 찾기</span><span class="t-en">Find best uniformity</span></button><button class="btn" id="sp-nocap"><span class="t-ko">VVC 없음 (단락)</span><span class="t-en">No VVC (shorted)</span></button></div>
+      <div class="ro-grid">
+        <div class="ro hl"><span class="k">TCCT ratio I<sub>in</sub>/I<sub>out</sub></span><span class="v" id="sp-r"></span></div>
+        <div class="ro hl"><span class="k"><span class="t-ko">웨이퍼 균일도 (±)</span><span class="t-en">Wafer uniformity (±)</span></span><span class="v" id="sp-u"></span></div>
+        <div class="ro"><span class="k">I<sub>in</sub> / I<sub>out</sub> (rms)</span><span class="v" id="sp-i"></span></div>
+        <div class="ro"><span class="k">P<sub>in</sub> / P<sub>out</sub> (<span class="t-ko">총</span><span class="t-en">total</span> 1 kW)</span><span class="v" id="sp-p"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">Outer 가지</span><span class="t-en">Outer branch</span> X<sub>net</sub></span><span class="v" id="sp-x"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">RF Matcher가 보는 부하</span><span class="t-en">Load seen by RF Matcher</span> Z<sub>node</sub></span><span class="v" id="sp-z"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3><span class="t-ko">웨이퍼 위 상대 이온 밀도</span><span class="t-en">Relative ion density over the wafer</span></h3>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span class="t-ko">현재 설정</span><span class="t-en">current setting</span></span><span><i style="background:var(--c-inner)"></i><span class="t-ko">Inner만</span><span class="t-en">Inner only</span></span><span><i style="background:var(--c-outer)"></i><span class="t-ko">Outer만</span><span class="t-en">Outer only</span></span></div></div>
+    <canvas id="ch-splitter"></canvas>
+    <p class="model-note t-ko">가정: 13.56 MHz, L<sub>in</sub> 1.2 µH, L<sub>out</sub> 2.0 µH, 가지 저항(플라즈마 반사 저항 포함) 2.5 Ω / 3.5 Ω, 총 전달 전력 1 kW. 소자 값은 설명용이며 특정 장비의 값이 아닙니다.</p>
+    <p class="model-note t-en">Assumptions: 13.56 MHz, L<sub>in</sub> 1.2 µH, L<sub>out</sub> 2.0 µH, branch resistance (incl. reflected plasma resistance) 2.5 Ω / 3.5 Ω, 1 kW delivered. Component values are illustrative, not from any specific tool.</p>
+  </div>
+  <div class="notes">
+    <div class="note-card">
+      <h3><span class="t-ko">원리: 전류 분배기</span><span class="t-en">Principle: a current divider</span></h3>
+      <div class="formula">I<sub>in</sub> / I<sub>out</sub> = |Z<sub>out</sub>| / |Z<sub>in</sub>| , &nbsp; Z<sub>out</sub> = R<sub>out</sub> + j(ωL<sub>out</sub> − 1/ωC<sub>out</sub>)</div>
+      <p class="t-ko">두 가지는 병렬이라 같은 노드 전압 V를 받습니다. VVC로 C<sub>out</sub>을 줄이면 1/ωC가 ωL<sub>out</sub>에 가까워져 Outer 가지가 직렬 공진에 다가가고, |Z<sub>out</sub>|이 작아져 Outer 전류가 커집니다.</p>
+      <p class="t-ko">리액턴스로 나누므로 저항 분배기처럼 열로 버리는 전력이 없습니다. 실제 손실은 코일·VVC의 ESR과 플라즈마 쪽 저항에서만 생깁니다.</p>
+      <p class="t-en">The branches are in parallel and share the node voltage V. Reducing C<sub>out</sub> brings 1/ωC toward ωL<sub>out</sub>, the Outer branch approaches series resonance, |Z<sub>out</sub>| falls and the Outer current rises.</p>
+      <p class="t-en">The split is reactive, so no power is burned as in a resistive divider. Real loss comes only from coil and VVC ESR and the plasma-side resistance.</p>
+    </div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해</span><span class="t-en">MISCONCEPTION</span></span>
+      <p class="t-ko">"Splitter에 커패시터가 없으면 전류가 반반 나뉜다."</p><p class="t-ko">직경이 작은 Inner Coil은 인덕턴스가 작아 임피던스도 작습니다. 아무것도 넣지 않으면 전류가 <b>Inner로 몰립니다</b>. 위 시뮬레이터에서 "VVC 없음"을 누르면 ratio가 1.6 이상으로 나옵니다. US 9,119,282는 그래서 Outer 쪽에 커패시터를 두고 Inner에는 두지 말라고 설명합니다.</p>
+      <p class="t-en">"Without a capacitor the current splits 50/50."</p><p class="t-en">The smaller Inner coil has lower inductance and lower impedance. With nothing added, current <b>crowds into the Inner coil</b>. Press "No VVC" above and the ratio exceeds 1.6. This is why US 9,119,282 puts the capacitor on the Outer side, not the Inner.</p></div>
+    <div class="callout c-blue"><span class="t"><span class="t-ko">현장 메모 · RF Matcher와의 상호작용</span><span class="t-en">FIELD NOTE · INTERACTION WITH THE RF MATCHER</span></span>
+      <p class="t-ko">VVC를 돌리면 Z<sub>node</sub>도 바뀝니다. readout에서 보듯 RF Matcher가 보는 부하가 함께 움직이므로, Splitter VVC와 RF Matcher VVC는 서로 영향을 주며 동시에 수렴해야 합니다. 레시피 스텝이 바뀔 때 반사 전력 스파이크가 생기는 이유 중 하나입니다.</p>
+      <p class="t-en">Turning the VVC also moves Z<sub>node</sub>. The load seen by the RF Matcher shifts with it, so the splitter VVC and the RF Matcher VVCs interact and must converge together. This is one cause of reflected-power spikes at recipe step changes.</p></div>
+    <div class="callout c-purple"><span class="t"><span class="t-ko">최근 개발 · 빠른 TCCT 전환</span><span class="t-en">RECENT · FAST TCCT SWITCHING</span></span>
+      <p class="t-ko">Lam 특허는 TCCT ratio를 0.1~1.5 범위에서 공정마다 정한다고 적습니다. Mixed-mode pulsing처럼 스텝 안에서 비율을 바꾸려면 1초 미만의 전환이 필요한데, 모터 구동 VVC로는 불가능합니다. 이를 해결하려는 고속 임피던스 스위칭 회로가 US 9,515,633입니다.</p>
+      <p class="t-en">Lam patents set the TCCT ratio per process within 0.1–1.5. Changing it inside a step, as in mixed-mode pulsing, needs sub-second switching that motor-driven VVCs cannot deliver. US 9,515,633 addresses this with fast impedance switching.</p></div>
+    <div class="note-card wide">
+      <h3><span class="t-ko">적용 장비 · 공정</span><span class="t-en">Tools · processes</span></h3>
+      <ul class="t-ko">
+        <li><b>Lam TCP 계열 Conductor Etch</b>: TCCT Match 회로로 Inner/Outer 전류비를 자동 조정 (US 9,059,678, US 9,305,750). Poly Gate, STI, Metal 식각에 쓰입니다. Kiyo 제품군과의 대응은 공개 문서로 직접 확인하지 못했습니다.</li>
+        <li><b>AMAT DPS / DPS II</b>: Inner/Outer 동심 코일 Source(부품 목록상 "Mesa Source 5/15 Coils"). Poly Gate, Si 식각.</li>
+        <li><b>AMAT Split Inner Coil</b> (US 10,211,030): Inner Coil을 다시 여러 개로 나누고 각각 직렬 C로 전류를 조절해 BCD와 식각 깊이 균일도를 개선합니다. 고종횡비 식각을 겨냥한 구조로 보입니다.</li>
+      </ul>
+      <ul class="t-en">
+        <li><b>Lam TCP-family conductor etch</b>: a TCCT match circuit tunes the Inner/Outer current ratio automatically (US 9,059,678, US 9,305,750). Used for poly gate, STI and metal etch. The mapping to the Kiyo product line is not confirmed in public documents.</li>
+        <li><b>AMAT DPS / DPS II</b>: concentric Inner/Outer coil source ("Mesa Source 5/15 Coils" in parts listings). Poly gate, Si etch.</li>
+        <li><b>AMAT split inner coil</b> (US 10,211,030): the Inner coil is divided again, each part with its own series C, to improve BCD and etch-depth uniformity. Appears aimed at high-aspect-ratio etch.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= B: DUAL RFG ================= -->
+<section class="panel" id="p-dual-rfg" data-panel="dual-rfg" role="tabpanel" hidden>
+  <div class="panel-head">
+    <span class="eyebrow">B · TWO INDEPENDENT RF GENERATORS (HDP-CVD)</span>
+    <h2><span class="t-ko">주파수를 살짝 엇갈리면 두 코일의 간섭항이 시간 평균에서 사라진다</span><span class="t-en">Offset the frequencies slightly and the interference term averages to zero</span></h2>
+    <p class="lede t-ko">AMAT Ultima HDP-CVD는 Dome 위의 Top Coil과 옆면의 Side Coil을 RF Generator와 RF Matcher 각 1세트로 따로 구동합니다. 특허 예시로 Top은 1.7~1.9 MHz, Side는 1.9~2.1 MHz이고 Bias는 13.56 MHz입니다. 두 코일 사이에는 결합을 줄이는 Ground Shield를 둡니다.</p>
+    <p class="lede t-en">The AMAT Ultima HDP-CVD drives a top coil on the dome and a side coil around it, each with its own RF Generator and RF Matcher. Patent examples give 1.7–1.9 MHz for the top, 1.9–2.1 MHz for the side and 13.56 MHz bias. A ground shield between the coils reduces coupling.</p>
+  </div>
+  <div class="lab">
+    <div class="fig">
+      <div class="seg" role="group" aria-label="View"><button data-view="2d" class="on"><span class="t-ko">2D 회로 · 단면</span><span class="t-en">2D circuit · section</span></button><button data-view="3d"><span class="t-ko">3D 모델</span><span class="t-en">3D model</span></button></div>
+      <div class="view v2d">
+        <div><p class="figcap">RF CHAIN · <span class="t-ko">RFG 3대 (Top / Side / Bias)</span><span class="t-en">three RFGs (top / side / bias)</span></p><div id="svg-hd-cir"></div></div>
+        <div><p class="figcap">CROSS-SECTION · Dome + Top/Side Coil</p><div id="svg-hd-sec"></div></div>
+      </div>
+      <div class="view v3d" hidden><div class="stage3d" data-scene="dual-rfg"><div class="legend3d"><span class="t-ko">주황 = Top 1.8 MHz · 청록 = Side 2.05 MHz · 빨강 = Powered · 회색 = Grounded</span><span class="t-en">orange = top 1.8 MHz · cyan = side 2.05 MHz · red = powered · gray = grounded</span></div></div><p class="hint"><span class="t-ko">두 코일의 점이 서로 다른 박자로 흔들립니다. 위상 관계가 계속 미끄러지는 것이 핵심입니다.</span><span class="t-en">The two coils' dots swing at different rates. The phase relation keeps slipping; that is the point.</span></p></div>
+    </div>
+    <div class="ctrl">
+      <h3><span class="t-ko">두 RF Generator 전력 조절</span><span class="t-en">Set the two RF Generators</span></h3>
+      <div class="sl"><label for="hd-top"><span>Top RFG</span> <output id="hd-top-o"></output></label>
+        <input type="range" id="hd-top" min="0" max="2500" step="50" value="1800"><div class="ends"><span>0</span><span>2.5 kW</span></div></div>
+      <div class="sl"><label for="hd-side"><span>Side RFG</span> <output id="hd-side-o"></output></label>
+        <input type="range" id="hd-side" min="0" max="5000" step="50" value="2200"><div class="ends"><span>0</span><span>5.0 kW</span></div></div>
+      <div class="radios"><button class="btn on" id="hd-off"><span class="t-ko">주파수 오프셋 (1.8 / 2.05 MHz)</span><span class="t-en">Frequency offset (1.8 / 2.05 MHz)</span></button><button class="btn" id="hd-same"><span class="t-ko">같은 주파수 · 역위상</span><span class="t-en">Same frequency · antiphase</span></button></div>
+      <div class="ro-grid">
+        <div class="ro hl"><span class="k"><span class="t-ko">웨이퍼 균일도 (±)</span><span class="t-en">Wafer uniformity (±)</span></span><span class="v" id="hd-u"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">Top 전력 비율</span><span class="t-en">Top power share</span></span><span class="v" id="hd-ratio"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">두 주파수 차</span><span class="t-en">Frequency difference</span> Δf</span><span class="v" id="hd-df"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">맥놀이 주기</span><span class="t-en">Beat period</span> 1/Δf</span><span class="v" id="hd-beat"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3><span class="t-ko">웨이퍼 위 상대 이온 밀도</span><span class="t-en">Relative ion density over the wafer</span></h3>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span class="t-ko">현재 설정</span><span class="t-en">current setting</span></span><span><i style="background:var(--c-inner)"></i><span class="t-ko">Top만</span><span class="t-en">top only</span></span><span><i style="background:var(--c-outer)"></i><span class="t-ko">Side만</span><span class="t-en">side only</span></span></div></div>
+    <canvas id="ch-dual-rfg"></canvas>
+    <p class="model-note t-ko">주파수 오프셋일 때 두 코일의 흡수 전력은 단순 합(비간섭)으로, 같은 주파수일 때는 E-field 벡터 합(간섭)으로 계산했습니다. 정격은 특허 예시(Top ≤ 2.5 kW, Side ≤ 5 kW)이며 특정 장비 사양이 아닙니다.</p>
+    <p class="model-note t-en">With a frequency offset the absorbed powers add (incoherent); at the same frequency the E-fields add as vectors (coherent). Ratings are patent examples (top ≤ 2.5 kW, side ≤ 5 kW), not a tool specification.</p>
+  </div>
+  <div class="notes">
+    <div class="note-card">
+      <h3><span class="t-ko">원리: 비간섭 합</span><span class="t-en">Principle: incoherent sum</span></h3>
+      <div class="formula">⟨|E<sub>1</sub>cos ω<sub>1</sub>t + E<sub>2</sub>cos ω<sub>2</sub>t|²⟩ = ½E<sub>1</sub>² + ½E<sub>2</sub>² <span class="hl">+ 0</span></div>
+      <p class="t-ko">주파수가 같으면 교차항 E<sub>1</sub>E<sub>2</sub>cos φ가 남아 두 코일의 위상에 따라 분포가 바뀝니다. 주파수가 Δf만큼 다르면 교차항은 1/Δf ≈ 4 µs 주기로 진동합니다. 이온 밀도가 반응하는 시간(수십 µs~ms)보다 훨씬 빠르므로 평균은 0이 됩니다. 결과적으로 두 RF Generator의 전력이 그대로 두 개의 독립 노브가 됩니다.</p>
+      <p class="t-en">At the same frequency the cross term E<sub>1</sub>E<sub>2</sub>cos φ remains and the profile depends on the coils' phase. With a Δf offset the cross term oscillates with a 1/Δf ≈ 4 µs period, much faster than the ion density responds (tens of µs to ms), so it averages to zero. The two generator powers become two independent knobs.</p>
+    </div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해</span><span class="t-en">MISCONCEPTION</span></span>
+      <p class="t-ko">"RF Generator가 두 대면 Splitter 방식보다 무조건 낫다."</p><p class="t-ko">제어 자유도는 높지만 RF Generator·RF Matcher가 두 세트 들고, 두 코일이 상호 인덕턴스로 서로의 RF Matcher 부하를 흔듭니다. 그래서 Ultima는 코일 사이에 Ground Shield를 두고 주파수를 띄웁니다. Etch 장비 대부분이 RF Generator 1대 + Splitter를 쓰는 것도 비용과 매칭 안정성 때문입니다.</p>
+      <p class="t-en">"Two RF Generators always beat a splitter."</p><p class="t-en">You gain freedom but pay for two generator/matcher sets, and mutual inductance lets each coil disturb the other's RF Matcher load. That is why Ultima adds a ground shield and offsets the frequencies. Most etch tools use one RF Generator plus a splitter for cost and matching stability.</p></div>
+    <div class="callout c-blue"><span class="t"><span class="t-ko">현장 메모 · 주파수 튜닝과 함께 쓰기</span><span class="t-en">FIELD NOTE · WITH FREQUENCY TUNING</span></span>
+      <p class="t-ko">특허에는 각 RF Generator가 반사 전력을 줄이도록 주파수를 조정한다는 설명도 있습니다. Top과 Side의 주파수 창(1.7~1.9 / 1.9~2.1 MHz)이 겹치지 않게 나뉜 이유입니다. 주파수 튜닝을 하더라도 두 RFG가 같은 주파수로 붙지 않게 됩니다.</p>
+      <p class="t-en">The patents also describe each RF Generator tuning its frequency to cut reflected power. That is why the top and side windows (1.7–1.9 / 1.9–2.1 MHz) do not overlap: even with frequency tuning, the two RFGs never land on the same frequency.</p></div>
+    <div class="note-card">
+      <h3><span class="t-ko">적용 장비 · 공정</span><span class="t-en">Tools · processes</span></h3>
+      <ul class="t-ko">
+        <li><b>AMAT Ultima HDP-CVD</b>: STI, PMD, IMD Gap-fill. 증착과 스퍼터 식각을 동시에 일으키는 공정이라 웨이퍼 전면의 이온 밀도 균일도가 Gap-fill 품질을 좌우합니다 (US 7,074,298, US 6,559,052).</li>
+        <li><b>MKS Dual RF 공급 (HDP)</b>: 전원 쪽에서 두 출력의 진폭과 상대 위상을 제어해 밀도와 균일도를 조정하는 접근입니다 (MKS Tech Paper).</li>
+      </ul>
+      <ul class="t-en">
+        <li><b>AMAT Ultima HDP-CVD</b>: STI, PMD, IMD gap-fill. Deposition and sputter etch happen together, so ion density uniformity across the wafer drives gap-fill quality (US 7,074,298, US 6,559,052).</li>
+        <li><b>MKS dual RF supply (HDP)</b>: controls amplitude and relative phase of two outputs from the supply side to tune density and uniformity (MKS tech paper).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C: PARALLEL ================= -->
+<section class="panel" id="p-parallel" data-panel="parallel" role="tabpanel" hidden>
+  <div class="panel-head">
+    <span class="eyebrow">C · PARALLEL-SPLIT ANTENNA (LARGE-AREA FPD)</span>
+    <h2><span class="t-ko">긴 안테나를 병렬로 쪼개면 인덕턴스와 정재파가 함께 줄어든다</span><span class="t-en">Splitting a long antenna into parallel branches cuts inductance and standing waves together</span></h2>
+    <p class="lede t-ko">기판이 2 m를 넘는 FPD Chamber에서 안테나를 한 줄로 이어 붙이면 인덕턴스와 안테나 전압이 커지고, 도체 길이가 RF 파장의 1/4에 가까워져 정재파로 전류가 위치마다 달라집니다. 같은 안테나를 병렬 가지 N개로 나누면 두 문제가 함께 줄어듭니다. 대신 급전 전류가 N배로 늘고, 가지마다 전류를 고르게 맞춰야 하는 새 문제가 생깁니다.</p>
+    <p class="lede t-en">In FPD chambers with substrates over 2 m, one continuous antenna has high inductance and antenna voltage, and its length approaches a quarter RF wavelength, so standing waves make the current vary along it. Splitting it into N parallel branches reduces both problems. In exchange the feed current grows N times and the branch currents must be balanced.</p>
+  </div>
+  <div class="lab">
+    <div class="fig">
+      <div class="seg" role="group" aria-label="View"><button data-view="2d" class="on"><span class="t-ko">2D 평면 · 등가회로</span><span class="t-en">2D plan · circuit</span></button><button data-view="3d"><span class="t-ko">3D 모델</span><span class="t-en">3D model</span></button></div>
+      <div class="view v2d">
+        <div><p class="figcap">TOP VIEW · Chamber 2300 × 2000 mm · <span class="t-ko">점선 = 기판 영역, 색 = 상대 밀도</span><span class="t-en">dashed = substrate, color = relative density</span></p><canvas class="heat" id="fp-heat"></canvas></div>
+        <div><p class="figcap">EQUIVALENT CIRCUIT</p><div id="svg-fp-cir"></div></div>
+      </div>
+      <div class="view v3d" hidden><div class="stage3d" data-scene="parallel"><div class="legend3d"><span class="t-ko">점 진폭 = 위치별 전류 (정재파) · 빨강 = RF Feed (Powered) · 회색 = Ground</span><span class="t-en">dot swing = local current (standing wave) · red = RF feed (powered) · gray = ground</span></div></div><p class="hint"><span class="t-ko">Serpentine에서 점이 거의 움직이지 않는 지점이 전류 마디입니다.</span><span class="t-en">In serpentine mode, where the dots barely move is a current node.</span></p></div>
+    </div>
+    <div class="ctrl">
+      <h3><span class="t-ko">안테나 결선과 가지 수</span><span class="t-en">Antenna wiring and branch count</span></h3>
+      <div class="radios" id="fp-mode">
+        <button class="btn" data-mode="serp"><span class="t-ko">Serpentine (직렬 1줄)</span><span class="t-en">Serpentine (one series run)</span></button>
+        <button class="btn on" data-mode="par"><span class="t-ko">병렬 · 같은 방향</span><span class="t-en">Parallel · same direction</span></button>
+        <button class="btn" data-mode="anti"><span class="t-ko">병렬 · 교차 방향</span><span class="t-en">Parallel · alternating</span></button>
+      </div>
+      <div class="sl"><label for="fp-n"><span><span class="t-ko">안테나 가지 수</span><span class="t-en">Branches</span> N</span> <output id="fp-n-o"></output></label>
+        <input type="range" id="fp-n" min="2" max="8" step="1" value="6"><div class="ends"><span>2</span><span>8</span></div></div>
+      <div class="sl"><label for="fp-k"><span><span class="t-ko">파장 단축 계수 (유전체·플라즈마 부하)</span><span class="t-en">Wavelength shortening (dielectric, plasma)</span></span> <output id="fp-k-o"></output></label>
+        <input type="range" id="fp-k" min="1" max="2" step="0.05" value="1"><div class="ends"><span><span class="t-ko">1.0 (자유공간 22.1 m)</span><span class="t-en">1.0 (free space 22.1 m)</span></span><span>2.0</span></div></div>
+      <div class="ro-grid">
+        <div class="ro"><span class="k"><span class="t-ko">합성 인덕턴스</span><span class="t-en">Total inductance</span> L<sub>tot</sub></span><span class="v" id="fp-l"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">안테나 전압 (rms)</span><span class="t-en">Antenna voltage (rms)</span></span><span class="v" id="fp-v"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">급전 전류 (rms)</span><span class="t-en">Feed current (rms)</span></span><span class="v" id="fp-if"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">도체 위 전류 편차</span><span class="t-en">Current variation on conductor</span></span><span class="v" id="fp-di"></span></div>
+        <div class="ro hl"><span class="k"><span class="t-ko">기판 면적 균일도 (±)</span><span class="t-en">Substrate area uniformity (±)</span></span><span class="v" id="fp-u"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">평균 밀도 (병렬·같은 방향 대비)</span><span class="t-en">Mean density (vs parallel, same dir.)</span></span><span class="v" id="fp-m"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3><span class="t-ko">기판 위 상대 밀도 · 두 방향 단면</span><span class="t-en">Relative density over the substrate · two cuts</span></h3>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span class="t-ko">x 방향 (안테나 가로지름, y = 0)</span><span class="t-en">x (across antennas, y = 0)</span></span><span><i style="background:var(--c-outer)"></i><span class="t-ko">y 방향 (안테나 따라, x = 0)</span><span class="t-en">y (along antennas, x = 0)</span></span></div></div>
+    <canvas id="ch-parallel"></canvas>
+    <p class="model-note t-ko">가정: 가지 길이 1.9 m, 가지당 L 1.0 µH, 가지 전류 20 A rms, 13.56 MHz, 상호 인덕턴스 무시. 정재파는 접지단을 전류 최대점으로 둔 cos 분포로 근사했습니다. 수치는 설명용입니다.</p>
+    <p class="model-note t-en">Assumptions: branch length 1.9 m, 1.0 µH per branch, 20 A rms per branch, 13.56 MHz, mutual inductance ignored. Standing wave approximated as a cosine with the current maximum at the grounded end. Values are illustrative.</p>
+  </div>
+  <div class="notes">
+    <div class="note-card">
+      <h3><span class="t-ko">원리: V = ωLI 와 λ/4</span><span class="t-en">Principle: V = ωLI and λ/4</span></h3>
+      <div class="formula"><span class="t-ko">직렬</span><span class="t-en">series</span> L<sub>tot</sub> ≈ N·L<sub>seg</sub> &nbsp;→&nbsp; <span class="t-ko">병렬</span><span class="t-en">parallel</span> L<sub>tot</sub> ≈ L<sub>seg</sub> / N</div>
+      <p class="t-ko">13.56 MHz의 자유공간 파장은 22.1 m, λ/4는 5.5 m입니다. 1.9 m 가지 4개를 직렬로 이으면 도체 길이 7.6 m가 λ/4를 넘어 Feed 쪽 어딘가에 전류 마디가 생깁니다. 유전체와 플라즈마가 파장을 줄이면 마디는 더 빨리 나타납니다(단축 계수 슬라이더).</p>
+      <p class="t-ko">병렬로 나누면 가지 하나의 길이만 남아 정재파가 작아지고, 안테나 전압은 가지 하나의 ωL<sub>seg</sub>I로 내려갑니다. 전압이 낮으면 용량성 결합(E-mode)과 유전체 창 스퍼터링이 줄어듭니다.</p>
+      <p class="t-en">At 13.56 MHz the free-space wavelength is 22.1 m and λ/4 is 5.5 m. Four 1.9 m branches in series make 7.6 m of conductor, past λ/4, so a current node appears somewhere toward the feed. Dielectric and plasma loading shorten the wavelength and bring the node sooner (shortening slider).</p>
+      <p class="t-en">In parallel only one branch length remains, the standing wave shrinks and the antenna voltage drops to one branch's ωL<sub>seg</sub>I. Lower voltage means less capacitive (E-mode) coupling and less window sputtering.</p>
+    </div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해</span><span class="t-en">MISCONCEPTION</span></span>
+      <p class="t-ko">"병렬로 나누면 전류는 알아서 균등하게 나뉜다."</p><p class="t-ko">가지마다 길이, 리드선, 이웃 가지와의 상호 인덕턴스가 달라 전류가 고르지 않습니다. 성균관대·KAIST 연구의 parallel resonance antenna는 외부 가변 커패시터로 가지별 LC 공진을 맞춰 반경 방향 밀도를 <b>약 3%</b> 균일도로 조절했습니다. 결국 A의 Splitter와 같은 원리가 가지마다 반복되는 셈입니다.</p>
+      <p class="t-en">"Parallel branches share current equally on their own."</p><p class="t-en">Branch length, leads and mutual inductance with neighbors differ, so currents do not balance. The SKKU/KAIST parallel resonance antenna tuned each branch's LC resonance with external variable capacitors and reached <b>about 3%</b> radial uniformity. It is the splitter of tab A repeated per branch.</p></div>
+    <div class="callout c-blue"><span class="t"><span class="t-ko">같은 방향 vs 교차 방향</span><span class="t-en">SAME DIRECTION VS ALTERNATING</span></span>
+      <p class="t-ko">AVS 2006 연구는 이웃 안테나의 전류 방향을 엇갈린 anti-parallel(double comb) 배치가 더 균일했다고 보고했습니다. 이웃 가지 사이의 E<sub>z</sub>가 상쇄되기 때문이며, 대신 중심 밀도는 낮아졌습니다. 시뮬레이터의 "평균 밀도" readout에서 그 대가를 확인할 수 있습니다.</p>
+      <p class="t-ko">이 단순 모델에서는 N이 커서 가지 간격이 확산 길이에 가까울 때(N = 8) 교차 방향이 유리하고, N이 작으면 오히려 불리합니다. 교차 방향은 Feed 위치가 양쪽으로 번갈아 놓이므로 y 방향 정재파 기울기도 서로 상쇄됩니다.</p>
+      <p class="t-en">AVS 2006 reported better uniformity with an anti-parallel (double comb) layout, where neighboring currents alternate, because E<sub>z</sub> between neighbors cancels; center density dropped. See the cost in the "mean density" readout.</p>
+      <p class="t-en">In this simple model, alternating wins when N is large and branch spacing approaches the diffusion length (N = 8), and loses when N is small. Alternating feeds also cancel the standing-wave slope along y.</p></div>
+    <div class="note-card">
+      <h3><span class="t-ko">보고된 결과 · 적용</span><span class="t-en">Reported results · use</span></h3>
+      <ul class="t-ko">
+        <li>Multiple U-type 병렬 안테나, 1020 × 920 mm Chamber: 4세대 기판(880 × 660 mm)에서 균일도 약 4%, 전력 전달 효율 약 88%.</li>
+        <li>2300 × 2000 mm Multiple U-type: 기판 영역에서 10% 미만.</li>
+        <li>적용: TFT-LCD/OLED 대면적 건식식각용 내부형 선형 ICP. 2000년대 국내 연구 결과이므로 현재 양산 수치로 보지 않습니다.</li>
+      </ul>
+      <ul class="t-en">
+        <li>Multiple U-type parallel antenna, 1020 × 920 mm chamber: about 4% uniformity on a Gen-4 substrate (880 × 660 mm), about 88% power transfer efficiency.</li>
+        <li>2300 × 2000 mm multiple U-type: under 10% over the substrate.</li>
+        <li>Use: internal linear ICP for large-area TFT-LCD/OLED dry etch. These are 2000s Korean research results, not current production figures.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= D: PHASE ================= -->
+<section class="panel" id="p-phase" data-panel="phase" role="tabpanel" hidden>
+  <div class="panel-head">
+    <span class="eyebrow">D · PHASE CONTROL · SPLIT INNER · TRIPLE COIL</span>
+    <h2><span class="t-ko">같은 주파수로 구동되는 코일은 전력이 아니라 전기장이 더해진다</span><span class="t-en">Coils driven at one frequency add fields, not powers</span></h2>
+    <p class="lede t-ko">A 방식에서 두 코일은 같은 RF Generator에서 나오므로 같은 주파수이고 위상 관계가 고정됩니다. 그래서 흡수 전력은 각 코일 전력의 합이 아니라 두 코일 E-field 벡터 합의 제곱입니다. 위상차 φ를 바꾸면 두 코일 사이 영역의 합성장이 커지거나 작아집니다. 최근 특허들은 이 위상과 구역 수를 새 노브로 씁니다.</p>
+    <p class="lede t-en">In scheme A both coils come from one RF Generator: same frequency, fixed phase. Absorbed power is the square of the vector sum of their E-fields, not the sum of their powers. Changing the phase difference φ raises or lowers the combined field between the coils. Recent patents use phase and zone count as new knobs.</p>
+  </div>
+  <div class="lab">
+    <div class="fig">
+      <div class="seg" role="group" aria-label="View"><button data-view="2d" class="on"><span class="t-ko">2D 위상 · 평면</span><span class="t-en">2D phasor · plan</span></button><button data-view="3d"><span class="t-ko">3D 모델</span><span class="t-en">3D model</span></button></div>
+      <div class="view v2d">
+        <div><p class="figcap">PHASOR · <span class="t-ko">코일 전류의 크기와 위상</span><span class="t-en">coil current magnitude and phase</span></p><div id="svg-ph-pha"></div></div>
+        <div><p class="figcap">TOP VIEW · 3-zone Coil</p><div id="svg-ph-top"></div></div>
+      </div>
+      <div class="view v3d" hidden><div class="stage3d" data-scene="phase"><div class="legend3d"><span class="t-ko">주황 = Inner · 보라 = Middle · 청록 = Outer · 빨강 = Powered · 회색 = Grounded</span><span class="t-en">orange = Inner · violet = Middle · cyan = Outer · red = powered · gray = grounded</span></div></div><p class="hint"><span class="t-ko">φ = 180°로 두면 Inner와 Outer의 점이 반대로 흔들립니다.</span><span class="t-en">At φ = 180° the Inner and Outer dots swing in opposite directions.</span></p></div>
+    </div>
+    <div class="ctrl">
+      <h3><span class="t-ko">위상과 구역 전류</span><span class="t-en">Phase and zone currents</span></h3>
+      <div class="sl"><label for="ph-phi"><span><span class="t-ko">Outer 위상 φ (Inner 기준)</span><span class="t-en">Outer phase φ (vs Inner)</span></span> <output id="ph-phi-o"></output></label>
+        <input type="range" id="ph-phi" min="0" max="180" step="5" value="0"><div class="ends"><span><span class="t-ko">0° 동위상</span><span class="t-en">0° in phase</span></span><span><span class="t-ko">180° 역위상</span><span class="t-en">180° antiphase</span></span></div></div>
+      <div class="sl"><label for="ph-r"><span><span class="t-ko">Inner / Outer 전류비</span><span class="t-en">Inner / Outer current ratio</span></span> <output id="ph-r-o"></output></label>
+        <input type="range" id="ph-r" min="0.2" max="2.5" step="0.05" value="2"><div class="ends"><span>0.2</span><span>2.5</span></div></div>
+      <div class="sl"><label for="ph-m"><span><span class="t-ko">Middle Coil 전류 (Outer 대비)</span><span class="t-en">Middle coil current (vs Outer)</span></span> <output id="ph-m-o"></output></label>
+        <input type="range" id="ph-m" min="0" max="1" step="0.05" value="0"><div class="ends"><span>0 = 2-zone</span><span>1.0 = 3-zone</span></div></div>
+      <div class="ro-grid">
+        <div class="ro hl"><span class="k"><span class="t-ko">웨이퍼 균일도 (±)</span><span class="t-en">Wafer uniformity (±)</span></span><span class="v" id="ph-u"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">평균 밀도 (φ = 0° 대비)</span><span class="t-en">Mean density (vs φ = 0°)</span></span><span class="v" id="ph-mean"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">중심 / 최대 밀도</span><span class="t-en">Center / peak density</span></span><span class="v" id="ph-c"></span></div>
+        <div class="ro"><span class="k"><span class="t-ko">구역 수</span><span class="t-en">Zones</span></span><span class="v" id="ph-z"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-head"><h3><span class="t-ko">웨이퍼 위 상대 이온 밀도 (φ = 0° 최대값 기준)</span><span class="t-en">Relative ion density over the wafer (normalized to φ = 0° peak)</span></h3>
+      <div class="lg"><span><i style="background:var(--accent)"></i><span class="t-ko">현재 설정</span><span class="t-en">current setting</span></span><span><i class="dash"></i><span class="t-ko">같은 전류, φ = 0°</span><span class="t-en">same currents, φ = 0°</span></span></div></div>
+    <canvas id="ch-phase"></canvas>
+    <p class="model-note t-ko">Middle Coil은 Inner와 동위상으로 두었습니다. 같은 주파수이므로 E-field를 복소수로 더한 뒤 |E|²를 구합니다. 경향을 보기 위한 정성 모델입니다.</p>
+    <p class="model-note t-en">The middle coil is in phase with the Inner coil. At one frequency the E-fields add as complex numbers before taking |E|². Qualitative, for trends only.</p>
+  </div>
+  <div class="notes">
+    <div class="note-card">
+      <h3><span class="t-ko">원리: 간섭 합</span><span class="t-en">Principle: coherent sum</span></h3>
+      <div class="formula">P(r) ∝ |I<sub>in</sub>A<sub>in</sub>(r) + I<sub>out</sub>A<sub>out</sub>(r)·e<sup>jφ</sup>|²</div>
+      <p class="t-ko">A<sub>in</sub>, A<sub>out</sub>는 각 코일이 만드는 벡터 퍼텐셜(E<sub>θ</sub> = −jωA<sub>θ</sub>)입니다. 두 코일의 장이 함께 존재하는 중간 반경에서 교차항 2I<sub>in</sub>I<sub>out</sub>A<sub>in</sub>A<sub>out</sub>cos φ가 가장 크므로, φ는 주로 <b>코일 사이 영역</b>의 흡수를 움직입니다. 역위상에 가까울수록 이 영역에 상쇄가 생기고 전체 밀도는 낮아집니다.</p>
+      <p class="t-en">A<sub>in</sub> and A<sub>out</sub> are each coil's vector potential (E<sub>θ</sub> = −jωA<sub>θ</sub>). The cross term 2I<sub>in</sub>I<sub>out</sub>A<sub>in</sub>A<sub>out</sub>cos φ is largest at mid radius where both fields exist, so φ mainly moves absorption <b>between the coils</b>. Toward antiphase that region cancels and total density falls.</p>
+    </div>
+    <div class="callout c-purple"><span class="t"><span class="t-ko">최근 특허 흐름</span><span class="t-en">RECENT PATENT TRENDS</span></span>
+      <p class="t-ko"><b>위상 제어</b>: 두 코일 전류의 상대 위상과 전류비를 함께 제어 (US 2011/0097901), Phase shifter + Power divider, 약 180° 구동 (US 8,933,628).</p><p class="t-ko"><b>구역 수 증가</b>: 3-coil + 위상 제어 (US 10,271,416), M·W-shape 동시 제어 (US 10,283,329), Split Inner Coil (US 10,211,030).</p><p class="t-ko"><b>구역 분리</b>: TCP Coil 구역 사이 밀도 디커플링 구조를 둔 Faraday Shield (US 9,293,353).</p>
+      <p class="t-en"><b>Phase control</b>: relative phase and current ratio controlled together (US 2011/0097901); phase shifter + power divider, about 180° drive (US 8,933,628).</p><p class="t-en"><b>More zones</b>: 3-coil with phase control (US 10,271,416), M- and W-shape control (US 10,283,329), split inner coil (US 10,211,030).</p><p class="t-en"><b>Zone isolation</b>: Faraday shield with density-decoupling structure between TCP coil zones (US 9,293,353).</p></div>
+    <div class="callout c-amber"><span class="t"><span class="t-ko">흔한 오해</span><span class="t-en">MISCONCEPTION</span></span>
+      <p class="t-ko">"역위상이면 무조건 균일해진다."</p><p class="t-ko">역위상은 코일 사이 흡수를 줄이는 노브입니다. 그 영역이 과잉일 때만 균일도가 좋아지고, 전체 밀도와 전력 효율은 떨어집니다. 시뮬레이터에서 전류비를 바꿔 가며 φ의 효과가 어떻게 달라지는지 확인하십시오.</p><p class="t-ko">기본값(전류비 2.0, 중심이 높은 상태)에서는 φ를 90~135°로 돌리면 균일도가 좋아집니다. 전류비를 0.9 근처(M-shape 상태)로 낮추면 φ를 늘릴수록 오히려 나빠집니다. 특허가 제시하는 약 180° 구동의 효과는 코일 간격, 형상, Faraday Shield 같은 조건과 함께 봐야 하며 이 모델로 재현되지는 않습니다.</p>
+      <p class="t-en">"Antiphase always makes it uniform."</p><p class="t-en">Antiphase is a knob that reduces absorption between the coils. It helps only when that region is in excess, and it costs total density and power efficiency. Change the current ratio in the simulator and watch how the effect of φ changes.</p><p class="t-en">At the default (ratio 2.0, center-heavy) turning φ to 90–135° improves uniformity. Drop the ratio to about 0.9 (M-shape) and increasing φ makes it worse. The benefit of the roughly 180° drive in the patents depends on coil spacing, geometry and Faraday shield design and is not reproduced by this model.</p></div>
+    <div class="callout c-blue"><span class="t"><span class="t-ko">현장 메모 · 왜 지금 다시 중요한가</span><span class="t-en">FIELD NOTE · WHY IT MATTERS AGAIN</span></span>
+      <p class="t-ko">3D NAND·DRAM의 고종횡비 식각에서는 중심-가장자리의 식각 깊이와 BCD 차이가 바로 수율 문제가 됩니다. 450 mm 검토 당시에도 기존 Inner/Outer 조절만으로는 첨단 노드 CD 요구를 맞추기 부족하다는 지적이 있었습니다 (US 10,283,329 배경). 구역 수와 위상이 함께 늘어나는 이유입니다.</p>
+      <p class="t-en">In 3D NAND and DRAM high-aspect-ratio etch, center-to-edge differences in depth and BCD are yield problems. During the 450 mm studies, Inner/Outer tuning alone was already judged insufficient for advanced-node CD targets (US 10,283,329 background). That is why zone count and phase keep growing.</p></div>
+  </div>
+</section>
+
+<!-- ================= CASES ================= -->
+<section class="panel" id="p-cases" data-panel="cases" role="tabpanel" hidden>
+  <div class="panel-head">
+    <span class="eyebrow">CASES · EQUIPMENT · EVIDENCE</span>
+    <h2><span class="t-ko">적용 장비와 공정, 그리고 근거 자료</span><span class="t-en">Tools, processes and evidence</span></h2>
+    <p class="lede t-ko">아래 내용은 대부분 특허와 학회 초록에 근거합니다. 제품명과 구체 사양은 제조사 공개 문서로 직접 확인하지 못한 부분이 있으며, 그런 항목은 비고에 표시했습니다.</p>
+    <p class="lede t-en">Most of the following rests on patents and conference abstracts. Some product names and specifications could not be confirmed in vendor documents; those are flagged in the notes column.</p>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th><span class="t-ko">장비 (제조사)</span><span class="t-en">Tool (vendor)</span></th><th><span class="t-ko">방식</span><span class="t-en">Type</span></th><th><span class="t-ko">공정</span><span class="t-en">Process</span></th><th><span class="t-ko">핵심 내용</span><span class="t-en">Key point</span></th><th><span class="t-ko">근거 · 비고</span><span class="t-en">Source · note</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="t-ko">TCP 계열 Conductor Etch</span><span class="t-en">TCP-family conductor etch</span> (Lam Research)</td><td><span class="pill">A</span></td><td>Poly Gate, STI, Metal</td><td><span class="t-ko">TCCT Match로 Inner/Outer 전류비 0.1~1.5 자동 조절, 공정별 설정</span><span class="t-en">TCCT match sets Inner/Outer current ratio 0.1–1.5 automatically, per process</span></td><td>US 9,059,678 · US 9,305,750. <span class="t-ko">Kiyo 대응은 미확인</span><span class="t-en">Kiyo mapping unconfirmed</span></td></tr>
+      <tr><td><span class="t-ko">고속 TCCT 전환</span><span class="t-en">Fast TCCT switching</span> (Lam Research)</td><td><span class="pill">A</span></td><td><span class="t-ko">Mixed-mode pulsing 식각</span><span class="t-en">Mixed-mode pulsing etch</span></td><td><span class="t-ko">모터 VVC 대신 빠른 임피던스 스위칭으로 1초 미만 ratio 전환</span><span class="t-en">Fast impedance switching instead of motor VVCs for sub-second ratio changes</span></td><td>US 9,515,633</td></tr>
+      <tr><td>DPS / DPS II, Mesa Source (Applied Materials)</td><td><span class="pill">A</span></td><td><span class="t-ko">Poly Gate, Si 식각</span><span class="t-en">Poly gate, Si etch</span></td><td><span class="t-ko">Inner/Outer 동심 코일 Source</span><span class="t-en">Concentric Inner/Outer coil source</span></td><td><span class="t-ko">부품 목록 0010-52539 (기술 문서 아님)</span><span class="t-en">Parts listing 0010-52539 (not a technical document)</span></td></tr>
+      <tr><td>Split Inner Coil (Applied Materials)</td><td><span class="pill d">D</span></td><td><span class="t-ko">고종횡비 Si·절연막 식각</span><span class="t-en">HAR Si and dielectric etch</span></td><td><span class="t-ko">Inner Coil을 여러 개로 나누고 각각 직렬 C로 전류 조절, BCD·식각 깊이 개선</span><span class="t-en">Inner coil divided, each part with series C, for BCD and etch-depth uniformity</span></td><td>US 10,211,030</td></tr>
+      <tr><td><span class="t-ko">위상 제어 ICP</span><span class="t-en">Phase-controlled ICP</span> (Applied Materials)</td><td><span class="pill d">D</span></td><td><span class="t-ko">Si 식각 M-shape 제거</span><span class="t-en">Removing M-shape in Si etch</span></td><td><span class="t-ko">Phase controller, 약 180° 구동, 3-coil, M/W-shape 제어</span><span class="t-en">Phase controller, ~180° drive, 3-coil, M/W-shape control</span></td><td>US 8,956,500 · US 8,933,628 · US 2011/0097901 · US 10,271,416 · US 10,283,329</td></tr>
+      <tr><td>Zone-decoupled Faraday Shield (Lam Research)</td><td><span class="pill d">D</span></td><td><span class="t-ko">TCP 식각</span><span class="t-en">TCP etch</span></td><td><span class="t-ko">Coil 구역 사이에 밀도 디커플링 구조</span><span class="t-en">Density-decoupling structure between coil zones</span></td><td>US 9,293,353</td></tr>
+      <tr><td>Ultima HDP-CVD (Applied Materials)</td><td><span class="pill b">B</span></td><td>STI / PMD / IMD Gap-fill</td><td><span class="t-ko">Top 1.7~1.9 MHz (≤ 2.5 kW), Side 1.9~2.1 MHz (≤ 5 kW), Bias 13.56 MHz, 코일 간 Ground Shield</span><span class="t-en">Top 1.7–1.9 MHz (≤ 2.5 kW), side 1.9–2.1 MHz (≤ 5 kW), bias 13.56 MHz, ground shield between coils</span></td><td>US 7,074,298 · US 6,559,052 (<span class="t-ko">수치는 특허 예시</span><span class="t-en">values are patent examples</span>)</td></tr>
+      <tr><td><span class="t-ko">Dual RF HDP 공급</span><span class="t-en">Dual RF HDP supply</span> (MKS)</td><td><span class="pill b">B</span></td><td><span class="t-ko">HDP 증착·식각</span><span class="t-en">HDP deposition and etch</span></td><td><span class="t-ko">두 출력의 진폭과 상대 위상으로 밀도·균일도 제어</span><span class="t-en">Density and uniformity via amplitude and relative phase of two outputs</span></td><td>MKS Tech Paper</td></tr>
+      <tr><td><span class="t-ko">대면적 내부형 선형 ICP (성균관대·KAIST 연구)</span><span class="t-en">Large-area internal linear ICP (SKKU, KAIST research)</span></td><td><span class="pill c">C</span></td><td><span class="t-ko">FPD TFT 건식식각</span><span class="t-en">FPD TFT dry etch</span></td><td><span class="t-ko">병렬 공진 안테나 + 외부 가변 C로 약 3%, U-type 4세대 약 4%, 2300 × 2000 mm에서 10% 미만</span><span class="t-en">Parallel resonance antenna + external variable C about 3%, U-type Gen-4 about 4%, under 10% at 2300 × 2000 mm</span></td><td>AVS 2004 · AVS 2006 · GEC 2005 · SKKU (<span class="t-ko">2000년대 결과</span><span class="t-en">2000s results</span>)</td></tr>
+    </tbody></table></div>
+  <div class="notes">
+    <div class="note-card wide">
+      <h3><span class="t-ko">강의 진행 순서 제안</span><span class="t-en">Suggested lecture flow</span></h3>
+      <ul class="t-ko">
+        <li><b>00 → A</b>: M-shape를 먼저 보여 주고, "VVC 없음"에서 전류가 Inner로 쏠리는 것을 확인한 뒤 최적점 찾기로 TCCT ratio를 맞춥니다.</li>
+        <li><b>A → B</b>: 같은 문제를 RF Generator 두 대로 풀면 무엇이 좋아지고 무엇이 비싸지는지 비교합니다. "같은 주파수 · 역위상" 버튼으로 간섭이 다시 나타나는 것을 보여 줍니다.</li>
+        <li><b>C</b>: 웨이퍼에서 기판(2 m)으로 크기가 바뀌면 문제의 성격이 균일도에서 인덕턴스·정재파로 바뀝니다. Serpentine과 병렬을 번갈아 눌러 전류 마디를 보여 줍니다.</li>
+        <li><b>D</b>: 전력이 아니라 전기장이 더해진다는 점으로 마무리하고, 최근 특허 흐름(위상·구역 수·구역 분리)을 연결합니다.</li>
+      </ul>
+      <ul class="t-en">
+        <li><b>00 → A</b>: show the M-shape first, then "No VVC" to see current crowd into the Inner coil, then "Find best uniformity" to set the TCCT ratio.</li>
+        <li><b>A → B</b>: solve the same problem with two RF Generators and compare what improves and what costs more. The "Same frequency · antiphase" button brings interference back.</li>
+        <li><b>C</b>: going from a wafer to a 2 m substrate changes the problem from uniformity to inductance and standing waves. Toggle serpentine and parallel to show the current node.</li>
+        <li><b>D</b>: close on "fields add, not powers" and connect the recent patent trends (phase, zone count, zone isolation).</li>
+      </ul>
+    </div>
+    <div class="note-card wide">
+      <h3>Sources</h3>
+      <ul class="src">
+        <li><a href="https://patents.google.com/patent/US9305750" target="_blank" rel="noopener">US 9,305,750 · Adjusting current ratios in ICP (Lam)</a></li>
+        <li><a href="https://patents.google.com/patent/US9059678" target="_blank" rel="noopener">US 9,059,678 · TCCT match circuit</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9515633" target="_blank" rel="noopener">US 9,515,633 · TCCT fast impedance switching</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9293353" target="_blank" rel="noopener">US 9,293,353 · Faraday shield between TCP coil zones</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9119282" target="_blank" rel="noopener">US 9,119,282 · Inner/outer current balance</a></li>
+        <li><a href="https://uspto.report/patent/grant/10,211,030" target="_blank" rel="noopener">US 10,211,030 · Split inner coil (AMAT)</a></li>
+        <li><a href="https://patents.google.com/patent/US8956500" target="_blank" rel="noopener">US 8,956,500 · Eliminate M-shape etch profile</a></li>
+        <li><a href="https://patentimages.storage.googleapis.com/aa/cb/21/d1e0ca619faab4/US8933628.pdf" target="_blank" rel="noopener">US 8,933,628 · ICP source with phase control</a></li>
+        <li><a href="https://patentimages.storage.googleapis.com/bb/c2/3f/31fe85aee9c4d7/US20110097901A1.pdf" target="_blank" rel="noopener">US 2011/0097901 · Dual-mode ICP, phase control</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10271416" target="_blank" rel="noopener">US 10,271,416 · Triple-coil ICP with phase control</a></li>
+        <li><a href="https://patents.google.com/patent/US10283329" target="_blank" rel="noopener">US 10,283,329 · M and W-shape profile control</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7074298" target="_blank" rel="noopener">US 7,074,298 · HDP-CVD chamber (top/side coil)</a></li>
+        <li><a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6559052" target="_blank" rel="noopener">US 6,559,052 · HDP-CVD dual SRF generators</a></li>
+        <li><a href="https://www.mks.com/mam/celum/celum_assets/resources/UniformityControlHDPSystem-TechPap.pdf?1" target="_blank" rel="noopener">MKS · Uniformity Control in HDP Systems</a></li>
+        <li><a href="https://www2.avs.org/symposium2004/Papers/Paper_PS-TuP19.html" target="_blank" rel="noopener">AVS 2004 · Parallel resonance antenna ICP</a></li>
+        <li><a href="https://www2.avs.org/symposium2006/Papers/Paper_PS-ThP12.html" target="_blank" rel="noopener">AVS 2006 · Parallel vs anti-parallel antenna</a></li>
+        <li><a href="https://meetings-archive.aps.org/gec/2005/fm/18/" target="_blank" rel="noopener">GEC 2005 · Linear ICP uniformity</a></li>
+        <li><a href="https://pure.skku.edu/en/publications/large-area-plasma-characteristics-using-internal-linear-icp-induc/" target="_blank" rel="noopener">SKKU · Internal linear ICP for FPD</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<p class="foot t-ko">별도 표기가 없는 전류·전압은 실효값(rms)이고, Etch 계열 Source 주파수는 13.56 MHz로 가정했습니다. 시뮬레이터는 코일 루프의 벡터 퍼텐셜, 가우시안 확산, 지수형 벽 손실을 조합한 정성 모델이며, 장비별 실측 분포를 대신하지 않습니다. 3D 모델의 전류 점은 실제 13.56 MHz를 약 0.1~0.5 Hz로 늘려 보여 줍니다.</p>
+<p class="foot t-en">Currents and voltages are rms unless noted; etch-source frequency is assumed to be 13.56 MHz. The simulator combines coil-loop vector potential, Gaussian diffusion and exponential wall loss as a qualitative model; it does not replace measured profiles on real tools. The current dots in 3D slow 13.56 MHz down to roughly 0.1–0.5 Hz.</p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const F0=13.56e6, OMEGA=2*Math.PI*F0;
+const L=(ko,en)=>document.documentElement.getAttribute('data-lang')==='en'?en:ko;
+
+/* ================= physics: circular-loop vector potential ================= */
+function ellKE(k2){let a=1,b=Math.sqrt(1-k2),sum=0.5*k2,pow=0.5;
+  for(let i=0;i<25;i++){const an=(a+b)/2,bn=Math.sqrt(a*b),c=(a-b)/2;a=an;b=bn;pow*=2;sum+=pow*c*c;if(Math.abs(c)<1e-12)break;}
+  const K=Math.PI/(2*a);return [K,K*(1-sum)];}
+function Aphi(a,r,z){if(r<1e-3)return 0;let k2=4*a*r/((a+r)*(a+r)+z*z);if(k2>0.999999)k2=0.999999;
+  const [K,E]=ellKE(k2);const k=Math.sqrt(k2);return Math.sqrt(a/r)/(Math.PI*k)*((1-k2/2)*K-E);}
+const KC={};
+function kern(a,z){const key=a+'|'+z;if(KC[key])return KC[key];const t=new Float64Array(801);for(let i=0;i<=800;i++)t[i]=Aphi(a,i*0.5,z);return KC[key]=t;}
+function kv(t,r){const x=r*2;const i=Math.floor(x);if(i>=800)return t[800];const f=x-i;return t[i]*(1-f)+t[i+1]*f;}
+
+const G={N:97,half:240};G.step=2*G.half/(G.N-1);G.mid=(G.N-1)/2;
+G.rho=new Float64Array(G.N*G.N);
+for(let j=0;j<G.N;j++)for(let i=0;i<G.N;i++){const x=-G.half+i*G.step,y=-G.half+j*G.step;G.rho[j*G.N+i]=Math.hypot(x,y);}
+
+function blur(P,NX,NY,sc){const R=Math.ceil(3*sc),w=[];let s=0;for(let k=-R;k<=R;k++){const v=Math.exp(-k*k/(2*sc*sc));w.push(v);s+=v;}
+  for(let k=0;k<w.length;k++)w[k]/=s;const T=new Float64Array(NX*NY),O=new Float64Array(NX*NY);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let a=0;for(let k=-R;k<=R;k++){const ii=i+k;if(ii<0||ii>=NX)continue;a+=P[j*NX+ii]*w[k+R];}T[j*NX+i]=a;}
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let a=0;for(let k=-R;k<=R;k++){const jj=j+k;if(jj<0||jj>=NY)continue;a+=T[jj*NX+i]*w[k+R];}O[j*NX+i]=a;}
+  return O;}
+
+/* sets: [{srcs:[{turns:[[a,z],...],re,im}], W(optional total power)}] ; coherent inside a set, incoherent between sets */
+function circModel(sets,o){o=Object.assign({sigma:40,Rw:230,lamW:60},o||{});const N=G.N,M=N*N,P=new Float64Array(M);
+  for(const set of sets){const re=new Float64Array(M),im=new Float64Array(M);
+    for(const s of set.srcs){if(!s.re&&!s.im)continue;for(const [a,z] of s.turns){const t=kern(a,z);
+      for(let c=0;c<M;c++){const r=G.rho[c];if(r>o.Rw)continue;const v=kv(t,r);re[c]+=s.re*v;im[c]+=s.im*v;}}}
+    let tot=0;const q=new Float64Array(M);for(let c=0;c<M;c++){if(G.rho[c]>o.Rw)continue;q[c]=re[c]*re[c]+im[c]*im[c];tot+=q[c];}
+    const sc=(set.W!=null)?(tot>0?set.W/tot:0):1;for(let c=0;c<M;c++)P[c]+=q[c]*sc;}
+  const n=blur(P,N,N,o.sigma/G.step);
+  for(let c=0;c<M;c++){const d=o.Rw-G.rho[c];n[c]=d<=0?0:n[c]*(1-Math.exp(-d/o.lamW));}
+  return n;}
+function lineProfile(n){const xs=[],ys=[];const N=G.N;for(let i=0;i<N;i++){const x=-G.half+i*G.step;if(Math.abs(x)<=150.01){xs.push(x);ys.push(n[G.mid*N+i]);}}return {xs,ys};}
+function stats(ys,xs){let mx=-1,mn=1e99,imx=0;for(let i=0;i<ys.length;i++){if(ys[i]>mx){mx=ys[i];imx=i;}if(ys[i]<mn)mn=ys[i];}
+  let mean=0;for(const v of ys)mean+=v;mean/=ys.length;const c=ys[Math.floor(ys.length/2)];
+  return {u:(mx-mn)/(mx+mn)*100,max:mx,min:mn,mean,center:c/mx,peakX:Math.abs(xs?xs[imx]:0)};}
+const norm=(ys,m)=>ys.map(v=>v/m);
+
+/* ================= chart ================= */
+function drawChart(cv,o){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  const fg=tok('--fg'),mu=tok('--muted'),ln=tok('--line');const L=44,R=12,T=12,B=34,pw=w-L-R,ph=h-T-B;
+  const X=x=>L+(x-o.xmin)/(o.xmax-o.xmin)*pw,Y=y=>T+ph-Math.min(y,o.ymax*1.02)/o.ymax*ph;
+  c.font='11px "JetBrains Mono", ui-monospace, monospace';c.lineWidth=1;
+  for(let k=0;k<=4;k++){const v=o.ymax*k/4,y=Y(v);c.strokeStyle=ln;c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();
+    c.fillStyle=mu;c.textAlign='right';c.textBaseline='middle';c.fillText(v.toFixed(2),L-6,y);}
+  c.textAlign='center';c.textBaseline='top';
+  for(let x=o.xmin;x<=o.xmax+1e-6;x+=o.xstep){const px=X(x);c.strokeStyle=ln;c.beginPath();c.moveTo(px,T+ph);c.lineTo(px,T+ph+4);c.stroke();c.fillStyle=mu;c.fillText((o.xfmt?o.xfmt(x):x),px,T+ph+7);}
+  c.fillStyle=mu;c.textAlign='right';c.fillText(o.xlabel||'',L+pw,T+ph+20);
+  for(const s of o.series){c.strokeStyle=s.color;c.lineWidth=s.width||2.2;c.setLineDash(s.dash?[5,4]:[]);c.beginPath();
+    s.xs.forEach((x,i)=>{const px=X(x),py=Y(s.ys[i]);i?c.lineTo(px,py):c.moveTo(px,py);});c.stroke();}
+  c.setLineDash([]);}
+
+/* ================= colormap / textures ================= */
+const CMAP=[[0,[11,14,23]],[.3,[59,28,110]],[.6,[181,71,154]],[.82,[240,138,93]],[1,[255,232,163]]];
+function cmap(v){v=Math.max(0,Math.min(1,v));for(let i=1;i<CMAP.length;i++){if(v<=CMAP[i][0]){const [a,ca]=CMAP[i-1],[b,cb]=CMAP[i];const f=(v-a)/(b-a);return ca.map((x,k)=>Math.round(x+(cb[k]-x)*f));}}return CMAP[CMAP.length-1][1];}
+function paintGrid(cv,n,NX,NY,mx,alpha){cv.width=NX;cv.height=NY;const c=cv.getContext('2d');const img=c.createImageData(NX,NY);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const v=n[j*NX+i]/mx;const [r,g,b]=cmap(v);const p=(j*NX+i)*4;img.data[p]=r;img.data[p+1]=g;img.data[p+2]=b;img.data[p+3]=alpha?Math.round(255*Math.min(1,Math.pow(Math.max(v,0),0.9))):255;}
+  c.putImageData(img,0,0);}
+
+/* ================= SVG helpers ================= */
+function coilPath(x0,y,n,step){let d=`M${x0} ${y}`;for(let i=0;i<n;i++)d+=` a${step/2} ${step/2} 0 0 1 ${step} 0`;return d;}
+function gnd(x,y){return `<path class="s-ln" d="M${x} ${y} v8 M${x-10} ${y+8} h20 M${x-6} ${y+12} h12 M${x-2} ${y+16} h4"/>`;}
+function box(x,y,w,h,t1,t2){return `<rect class="s-box" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="s-tx" x="${x+w/2}" y="${y+h/2-(t2?4:-4)}" text-anchor="middle" font-weight="700">${t1}</text>`+(t2?`<text class="s-tm" x="${x+w/2}" y="${y+h/2+12}" text-anchor="middle">${t2}</text>`:'');}
+function spiralD(cx,cy,r0,r1,turns){let d='';const n=Math.round(90*turns);for(let k=0;k<=n;k++){const t=k/n,th=t*turns*2*Math.PI,r=r0+(r1-r0)*t;d+=(k?' L':'M')+(cx+r*Math.cos(th)).toFixed(1)+' '+(cy+r*Math.sin(th)).toFixed(1);}return d;}
+
+/* ================= OVERVIEW ================= */
+const SINGLE=[[60,30],[90,30],[120,30]];
+const INNER=[[30,30],[45,30],[60,30]],OUTER=[[145,30],[170,30]],MIDDLE=[[95,30],[110,30]];
+const OV={sigma:40};
+function svgOverview(){const cx=270;let s=`<svg viewBox="0 0 540 300" role="img" aria-label="단일 코일 ICP 단면">`;
+  s+=`<defs><radialGradient id="ovg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="var(--accent)" stop-opacity=".55"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<path class="s-ln" d="M40 72 V272 H500 V72"/>`;
+  s+=`<rect class="s-win" x="40" y="58" width="460" height="14"/><rect x="40" y="58" width="460" height="14" fill="none" stroke="var(--blue)" stroke-width="1"/>`;
+  [60,90,120].forEach(r=>{s+=`<circle class="s-cu" cx="${cx-r}" cy="46" r="6"/><circle class="s-cu" cx="${cx+r}" cy="46" r="6"/><circle cx="${cx-r}" cy="46" r="1.8" fill="var(--card)"/><path d="M${cx+r-3} 43 l6 6 M${cx+r+3} 43 l-6 6" stroke="var(--card)" stroke-width="1.3"/>`;});
+  s+=`<ellipse cx="${cx-90}" cy="84" rx="58" ry="12" fill="url(#ovg)"/><ellipse cx="${cx+90}" cy="84" rx="58" ry="12" fill="url(#ovg)"/>`;
+  [[-90,-1],[-90,1],[90,-1],[90,1]].forEach(([x,d])=>{s+=`<path class="s-mu" d="M${cx+x} 98 q ${d*18} 50 ${d*36} 100" stroke-dasharray="3 3" marker-end="url(#arr)"/>`;});
+  s+=`<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--muted)"/></marker></defs>`;
+  s+=`<rect class="s-wafer" x="${cx-150}" y="244" width="300" height="5" rx="1"/><rect x="${cx-160}" y="249" width="320" height="18" fill="none" stroke="var(--muted)"/>`;
+  s+=`<path d="M${cx-150} 232 C ${cx-120} 214, ${cx-100} 206, ${cx-80} 206 S ${cx-20} 224, ${cx} 224 S ${cx+60} 206, ${cx+80} 206 S ${cx+120} 214, ${cx+150} 232" fill="none" stroke="var(--accent)" stroke-width="2.4"/>`;
+  s+=`<text class="s-mono" x="${cx}" y="220" text-anchor="middle">M-shape</text>`;
+  s+=`<text class="s-tm" x="44" y="30">${L('Coil (단일 Spiral, ⊙/⊗ = 전류 방향)','Coil (single spiral, ⊙/⊗ = current direction)')}</text><text class="s-tm" x="496" y="68" text-anchor="end">Dielectric Window</text>`;
+  s+=`<text class="s-tm" x="${cx}" y="112" text-anchor="middle">${L('Skin layer 흡수 (δ ≈ 1–2 cm)','Skin-layer absorption (δ ≈ 1–2 cm)')}</text><text class="s-tm" x="${cx}" y="160" text-anchor="middle">${L('확산','diffusion')}</text>`;
+  s+=`<text class="s-tm" x="${cx}" y="284" text-anchor="middle">Wafer Ø300 · ESC</text></svg>`;return s;}
+let OVREF=null;
+function updOverview(){const n=circModel([{srcs:[{turns:SINGLE,re:1,im:0}]}],{sigma:OV.sigma});const p=lineProfile(n);const st=stats(p.ys,p.xs);
+  if(!OVREF){const sp=splitCalc(250);OVREF=lineProfile(circModel(spSets(sp),{sigma:40}));OVREF.st=stats(OVREF.ys,OVREF.xs);}
+  $('#ov-sig-o').textContent=OV.sigma+' mm';$('#ov-u').textContent='± '+st.u.toFixed(1)+' %';$('#ov-c').textContent=(st.center*100).toFixed(0)+' %';
+  $('#ov-pk').textContent='r ≈ '+st.peakX.toFixed(0)+' mm';$('#ov-ua').textContent='± '+OVREF.st.u.toFixed(1)+' %';
+  OV.n=n;OV.max=Math.max(...n);
+  drawChart($('#ch-overview'),{xmin:-150,xmax:150,xstep:50,ymax:1,xlabel:'r (mm)',series:[{xs:p.xs,ys:norm(p.ys,st.max),color:tok('--accent')},{xs:OVREF.xs,ys:norm(OVREF.ys,OVREF.st.max),color:tok('--muted'),dash:true,width:1.6}]});
+  sceneUpdate('overview');}
+
+/* ================= A: SPLITTER ================= */
+const SP={C:250,Lin:1.2e-6,Lout:2.0e-6,Rin:2.5,Rout:3.5,P:1000};
+function splitCalc(CpF){const Xin=OMEGA*SP.Lin;const Xc=CpF==null?0:1/(OMEGA*CpF*1e-12);const Xout=OMEGA*SP.Lout-Xc;
+  const zin=[SP.Rin,Xin],zout=[SP.Rout,Xout];const m2i=SP.Rin**2+Xin**2,m2o=SP.Rout**2+Xout**2;
+  const V=Math.sqrt(SP.P/(SP.Rin/m2i+SP.Rout/m2o));
+  const Iin=[V*SP.Rin/m2i,-V*Xin/m2i],Iout=[V*SP.Rout/m2o,-V*Xout/m2o];
+  const yi=[SP.Rin/m2i,-Xin/m2i],yo=[SP.Rout/m2o,-Xout/m2o];const ys=[yi[0]+yo[0],yi[1]+yo[1]];const ym=ys[0]**2+ys[1]**2;const Zn=[ys[0]/ym,-ys[1]/ym];
+  const ai=Math.sqrt(m2i)?V/Math.sqrt(m2i):0,ao=V/Math.sqrt(m2o);
+  return {Xout,Iin,Iout,ai,ao,ratio:ai/ao,Pin:ai*ai*SP.Rin,Pout:ao*ao*SP.Rout,Zn,V};}
+function spSets(sp){return [{srcs:[{turns:INNER,re:sp.Iin[0],im:sp.Iin[1]},{turns:OUTER,re:sp.Iout[0],im:sp.Iout[1]}]}];}
+function svgSpCir(sp){const iw=Math.min(6,1.2+sp.ai/12),ow=Math.min(6,1.2+sp.ao/12);
+  let s=`<svg viewBox="0 0 560 240" role="img" aria-label="Power Splitter 등가회로">`;
+  s+=box(8,92,84,52,'RF Generator','13.56 MHz')+box(118,92,84,52,'RF Matcher','L-type');
+  s+=`<path class="s-ln" d="M92 118 H118 M202 118 H232"/><circle class="s-acc" cx="232" cy="118" r="4.5"/>`;
+  s+=`<text class="s-tm" x="232" y="140" text-anchor="middle">${L('공통 노드','common node')}</text>`;
+  s+=`<path class="s-ln" d="M232 118 V52 H300 M372 52 H470 V62"/>`;
+  s+=`<path d="${coilPath(300,52,6,12)}" fill="none" stroke="var(--c-inner)" stroke-width="${iw.toFixed(1)}"/>`+gnd(470,62);
+  s+=`<text class="s-tx" x="336" y="30" text-anchor="middle">Inner Coil · L<tspan font-size="8" dy="3">in</tspan><tspan dy="-3"> 1.2 µH</tspan></text>`;
+  s+=`<text class="s-mono" x="420" y="44" text-anchor="middle">${sp.ai.toFixed(1)} A</text>`;
+  s+=`<path class="s-ln" d="M232 118 V184 H262 M278 184 H300 M396 184 H470 V194"/>`;
+  s+=`<path class="s-ln" d="M266 170 V198 M274 170 V198" stroke-width="2.4"/><path class="s-ln" d="M256 204 L286 164" stroke="var(--accent)"/><path d="M286 164 l-8 2 l5 5z" fill="var(--accent)"/>`;
+  s+=`<path d="${coilPath(300,184,8,12)}" fill="none" stroke="var(--c-outer)" stroke-width="${ow.toFixed(1)}"/>`+gnd(470,194);
+  s+=`<text class="s-tx" x="288" y="226" text-anchor="end">VVC ${SP.C==null?L('단락','shorted'):SP.C+' pF'}</text>`;
+  s+=`<text class="s-tx" x="356" y="226" text-anchor="middle">Outer Coil · 2.0 µH</text>`;
+  s+=`<text class="s-mono" x="430" y="176" text-anchor="middle">${sp.ao.toFixed(1)} A</text></svg>`;return s;}
+function svgSpTop(sp,mid){const c=130,k=0.5;const mx=Math.max(sp.ai,sp.ao,(mid||0));
+  const st=(a)=>`stroke-width="${(1.2+4.5*a/mx).toFixed(1)}" stroke-opacity="${(0.3+0.7*a/mx).toFixed(2)}"`;
+  let s=`<svg viewBox="0 0 260 260" role="img" aria-label="코일 평면도"><circle cx="${c}" cy="${c}" r="${230*k}" class="s-mu"/><circle cx="${c}" cy="${c}" r="${150*k}" class="s-mu" stroke-dasharray="4 4"/>`;
+  s+=`<path d="${spiralD(c,c,30*k,60*k,3)}" fill="none" stroke="var(--c-inner)" ${st(sp.ai)}/>`;
+  if(mid!=null&&mid>0)s+=`<path d="${spiralD(c,c,95*k,110*k,2)}" fill="none" stroke="var(--c-mid)" ${st(mid)}/>`;
+  s+=`<path d="${spiralD(c,c,145*k,170*k,2)}" fill="none" stroke="var(--c-outer)" ${st(sp.ao)}/>`;
+  s+=`<text class="s-tm" x="${c}" y="${c+150*k+14}" text-anchor="middle">Wafer Ø300</text><text class="s-tm" x="${c}" y="16" text-anchor="middle">Chamber Ø460</text></svg>`;return s;}
+let SPREF=null;
+function updSplitter(){const sp=splitCalc(SP.C);const n=circModel(spSets(sp));const p=lineProfile(n);const st=stats(p.ys,p.xs);
+  if(!SPREF){const a=splitCalc(250);const ni=circModel([{srcs:[{turns:INNER,re:1,im:0}]}]),no=circModel([{srcs:[{turns:OUTER,re:1,im:0}]}]);
+    const pi=lineProfile(ni),po=lineProfile(no);SPREF={pi,po,mi:Math.max(...pi.ys),mo:Math.max(...po.ys)};}
+  $('#sp-c-o').textContent=SP.C==null?L('단락','shorted'):SP.C+' pF';$('#sp-r').textContent=sp.ratio.toFixed(2);$('#sp-u').textContent='± '+st.u.toFixed(1)+' %';
+  $('#sp-i').textContent=sp.ai.toFixed(1)+' / '+sp.ao.toFixed(1)+' A';$('#sp-p').textContent=sp.Pin.toFixed(0)+' / '+sp.Pout.toFixed(0)+' W';
+  $('#sp-x').textContent=(sp.Xout>=0?'+j':'−j')+Math.abs(sp.Xout).toFixed(1)+' Ω';
+  $('#sp-z').textContent=sp.Zn[0].toFixed(2)+(sp.Zn[1]>=0?' + j':' − j')+Math.abs(sp.Zn[1]).toFixed(1)+' Ω';
+  $('#svg-sp-cir').innerHTML=svgSpCir(sp);$('#svg-sp-top').innerHTML=svgSpTop(sp);
+  SP.n=n;SP.max=Math.max(...n);SP.sp=sp;
+  drawChart($('#ch-splitter'),{xmin:-150,xmax:150,xstep:50,ymax:1,xlabel:'r (mm)',series:[
+    {xs:SPREF.pi.xs,ys:norm(SPREF.pi.ys,SPREF.mi),color:tok('--c-inner'),width:1.4,dash:true},
+    {xs:SPREF.po.xs,ys:norm(SPREF.po.ys,SPREF.mo),color:tok('--c-outer'),width:1.4,dash:true},
+    {xs:p.xs,ys:norm(p.ys,st.max),color:tok('--accent'),width:2.6}]});
+  $('#sp-nocap').classList.toggle('on',SP.C==null);
+  sceneUpdate('splitter');}
+function spBest(){let best=null;for(let C=75;C<=700;C+=5){const n=circModel(spSets(splitCalc(C)));const p=lineProfile(n);const u=stats(p.ys,p.xs).u;if(!best||u<best.u)best={C,u};}
+  SP.C=best.C;$('#sp-c').value=best.C;updSplitter();}
+
+/* ================= B: DUAL RFG (HDP) ================= */
+const HD={top:1800,side:2200,same:false,Rw:220};
+const HD_TOP=[[25,66],[50,62],[75,58],[100,52]],HD_SIDE=[[228,30],[228,50],[228,70]];
+function hdModel(top,side,same){if(same){const at=Math.sqrt(top),as=Math.sqrt(side);
+    const nt=nTot(HD_TOP),ns=nTot(HD_SIDE);return circModel([{srcs:[{turns:HD_TOP,re:at/nt,im:0},{turns:HD_SIDE,re:-as/ns,im:0}]}],{Rw:HD.Rw});}
+  return circModel([{srcs:[{turns:HD_TOP,re:1,im:0}],W:top},{srcs:[{turns:HD_SIDE,re:1,im:0}],W:side}],{Rw:HD.Rw});}
+const NT={};function nTot(turns){const k=JSON.stringify(turns);if(NT[k])return NT[k];let t=0;for(let c=0;c<G.N*G.N;c++){const r=G.rho[c];if(r>HD.Rw)continue;let v=0;for(const [a,z] of turns)v+=kv(kern(a,z),r);t+=v*v;}return NT[k]=Math.sqrt(t);}
+function svgHdCir(){let s=`<svg viewBox="0 0 560 250" role="img" aria-label="HDP-CVD RF 구성">`;
+  const rows=[[16,'Top RFG',`1.8 MHz · ${(HD.top/1000).toFixed(2)} kW`,'Top Coil','var(--c-inner)'],[96,'Side RFG',`2.05 MHz · ${(HD.side/1000).toFixed(2)} kW`,'Side Coil','var(--c-outer)'],[176,'Bias RFG','13.56 MHz','ESC / Wafer','var(--muted)']];
+  for(const [y,a,b,c,col] of rows){s+=box(8,y,128,52,a,b)+box(170,y,96,52,'RF Matcher','');s+=`<path class="s-ln" d="M136 ${y+26} H170 M266 ${y+26} H330"/>`;
+    s+=`<rect x="330" y="${y+6}" width="140" height="40" rx="8" fill="none" stroke="${col}" stroke-width="2.4"/><text class="s-tx" x="400" y="${y+31}" text-anchor="middle" font-weight="700">${c}</text>`;}
+  s+=`<path d="M490 42 V122" stroke="var(--muted)" stroke-dasharray="3 3" fill="none"/><text class="s-tm" x="498" y="86">Ground</text><text class="s-tm" x="498" y="100">Shield</text></svg>`;return s;}
+function svgHdSec(){const c=150,k=0.6;const ot=HD.top/(HD.top+HD.side+1e-9);
+  let s=`<svg viewBox="0 0 300 240" role="img" aria-label="Dome 단면"><path class="s-ln" d="M${c-120} 206 V126 Q ${c} 50 ${c+120} 126 V206"/>`;
+  s+=`<path class="s-ln" d="M${c-150} 206 H${c+150}" stroke="var(--muted)"/>`;
+  [[50,0],[80,0],[110,0]].forEach(([r])=>{const x=r*k;const y=126-(76*(1-Math.pow(x/120,2)))*0.98-8;s+=`<circle cx="${c-x}" cy="${y}" r="5" fill="var(--c-inner)" fill-opacity="${(0.3+0.7*ot).toFixed(2)}"/><circle cx="${c+x}" cy="${y}" r="5" fill="var(--c-inner)" fill-opacity="${(0.3+0.7*ot).toFixed(2)}"/>`;});
+  [140,157,174].forEach(y=>{s+=`<circle cx="${c-128}" cy="${y}" r="5" fill="var(--c-outer)" fill-opacity="${(0.3+0.7*(1-ot)).toFixed(2)}"/><circle cx="${c+128}" cy="${y}" r="5" fill="var(--c-outer)" fill-opacity="${(0.3+0.7*(1-ot)).toFixed(2)}"/>`;});
+  s+=`<path d="M${c-136} 124 h16 M${c+120} 124 h16" stroke="var(--muted)" stroke-width="3"/>`;
+  s+=`<rect class="s-wafer" x="${c-90}" y="196" width="180" height="4"/><text class="s-tm" x="${c}" y="222" text-anchor="middle">Wafer Ø300 · Bias 13.56 MHz</text>`;
+  s+=`<text class="s-tm" x="${c}" y="40" text-anchor="middle">Top Coil (Dome)</text><text class="s-tm" x="${c+118}" y="196" text-anchor="end">Side Coil</text></svg>`;return s;}
+let HDREF=null;
+function updDual(){const n=hdModel(HD.top,HD.side,HD.same);const p=lineProfile(n);const st=stats(p.ys,p.xs);
+  if(!HDREF){const a=lineProfile(hdModel(1000,0,false)),b=lineProfile(hdModel(0,1000,false));HDREF={a,b,ma:Math.max(...a.ys),mb:Math.max(...b.ys)};}
+  $('#hd-top-o').textContent=(HD.top/1000).toFixed(2)+' kW';$('#hd-side-o').textContent=(HD.side/1000).toFixed(2)+' kW';
+  $('#hd-u').textContent=(HD.top+HD.side>0)?'± '+st.u.toFixed(1)+' %':'—';$('#hd-ratio').textContent=(HD.top/(HD.top+HD.side||1)*100).toFixed(0)+' %';
+  $('#hd-df').textContent=HD.same?L('0 (같은 주파수)','0 (same frequency)'):'250 kHz';$('#hd-beat').textContent=HD.same?L('— (간섭 고정)','— (fixed interference)'):'4 µs';
+  $('#svg-hd-cir').innerHTML=svgHdCir();$('#svg-hd-sec').innerHTML=svgHdSec();
+  $('#hd-off').classList.toggle('on',!HD.same);$('#hd-same').classList.toggle('on',HD.same);
+  HD.n=n;HD.max=Math.max(...n)||1;
+  drawChart($('#ch-dual-rfg'),{xmin:-150,xmax:150,xstep:50,ymax:1,xlabel:'r (mm)',series:[
+    {xs:HDREF.a.xs,ys:norm(HDREF.a.ys,HDREF.ma),color:tok('--c-inner'),width:1.4,dash:true},
+    {xs:HDREF.b.xs,ys:norm(HDREF.b.ys,HDREF.mb),color:tok('--c-outer'),width:1.4,dash:true},
+    {xs:p.xs,ys:st.max>0?norm(p.ys,st.max):p.ys,color:tok('--accent'),width:2.6}]});
+  sceneUpdate('dual-rfg');}
+
+/* ================= C: PARALLEL ANTENNA (FPD) ================= */
+const FP={mode:'par',N:6,k:1,Lx:2300,Ly:2000,Sseg:1900,Lseg:1.0e-6,Iseg:20,NX:93,NY:81,d:100,h:40,sigma:130,lamW:80,subX:900,subY:750};
+FP.dx=FP.Lx/(FP.NX-1);FP.dy=FP.Ly/(FP.NY-1);
+function fpAnt(mode,N,k){const lam=299792458/F0/k*1000,beta=2*Math.PI/lam;const ants=[];
+  for(let i=0;i<N;i++){const x=-FP.Lx/2+(i+0.5)*FP.Lx/N;let dir,s0,Stot;
+    if(mode==='serp'){dir=(i%2===0)?1:-1;s0=i*FP.Sseg;Stot=N*FP.Sseg;}
+    else if(mode==='par'){dir=1;s0=0;Stot=FP.Sseg;}else{dir=(i%2===0)?1:-1;s0=0;Stot=FP.Sseg;}
+    ants.push({x,dir,s0,Stot,amp:u=>Math.cos(beta*(Stot-(s0+u*FP.Sseg)))});}
+  return ants;}
+function fpModel(mode,N,k){const ants=fpAnt(mode,N,k);const NX=FP.NX,NY=FP.NY,P=new Float64Array(NX*NY);const S2=FP.Sseg/2;
+  for(let j=0;j<NY;j++){const y=-FP.Ly/2+j*FP.dy;if(Math.abs(y)>S2)continue;
+    for(let i=0;i<NX;i++){const x=-FP.Lx/2+i*FP.dx;let A=0;
+      for(const a of ants){const u=a.dir>0?(y+S2)/FP.Sseg:(S2-y)/FP.Sseg;const dx=x-a.x;
+        const kk=0.5*Math.log((dx*dx+(FP.d+2*FP.h)**2)/(dx*dx+FP.d*FP.d));A+=a.dir*a.amp(u)*kk;}
+      P[j*NX+i]=A*A;}}
+  const n=blur(P,NX,NY,FP.sigma/FP.dx);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=-FP.Lx/2+i*FP.dx,y=-FP.Ly/2+j*FP.dy;const wx=FP.Lx/2-Math.abs(x),wy=FP.Ly/2-Math.abs(y);
+    n[j*NX+i]*=(1-Math.exp(-wx/FP.lamW))*(1-Math.exp(-wy/FP.lamW));}
+  let mx=0,mn=1e99,sum=0,cnt=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=-FP.Lx/2+i*FP.dx,y=-FP.Ly/2+j*FP.dy;if(Math.abs(x)>FP.subX||Math.abs(y)>FP.subY)continue;const v=n[j*NX+i];mx=Math.max(mx,v);mn=Math.min(mn,v);sum+=v;cnt++;}
+  let amax=0,amin=1e99;for(const a of ants)for(let u=0;u<=1.0001;u+=0.02){const v=Math.abs(a.amp(u));amax=Math.max(amax,v);amin=Math.min(amin,v);}
+  return {n,ants,u:(mx-mn)/(mx+mn)*100,mean:sum/cnt,max:mx,dI:(1-amin/amax)*100,gmax:Math.max(...n)};}
+function drawHeat(r){const cv=$('#fp-heat');const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const off=document.createElement('canvas');paintGrid(off,r.n,FP.NX,FP.NY,r.gmax,false);
+  c.imageSmoothingEnabled=true;c.drawImage(off,0,0,w,h);const X=x=>(x+FP.Lx/2)/FP.Lx*w,Y=y=>(y+FP.Ly/2)/FP.Ly*h;
+  c.setLineDash([5,4]);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.2;c.strokeRect(X(-FP.subX),Y(-FP.subY),X(FP.subX)-X(-FP.subX),Y(FP.subY)-Y(-FP.subY));c.setLineDash([]);
+  const S2=FP.Sseg/2;for(const a of r.ants){c.strokeStyle='rgba(208,138,74,.95)';c.lineWidth=3;c.beginPath();c.moveTo(X(a.x),Y(-S2));c.lineTo(X(a.x),Y(S2));c.stroke();
+    const yA=a.dir>0?-S2+120:S2-120,yB=a.dir>0?-S2+320:S2-320;c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.moveTo(X(a.x),Y(yA));c.lineTo(X(a.x),Y(yB));
+    c.lineTo(X(a.x)-5,Y(yB)-6*a.dir);c.moveTo(X(a.x),Y(yB));c.lineTo(X(a.x)+5,Y(yB)-6*a.dir);c.stroke();}
+  if(FP.mode==='serp'){c.strokeStyle='rgba(208,138,74,.95)';c.lineWidth=3;for(let i=0;i<r.ants.length-1;i++){const a=r.ants[i],b=r.ants[i+1];const yy=(i%2===0)?S2:-S2;c.beginPath();c.moveTo(X(a.x),Y(yy));c.lineTo(X(b.x),Y(yy));c.stroke();}}
+  c.font='600 11px "JetBrains Mono", monospace';c.fillStyle='#fff';c.fillText(L('기판 1800 × 1500','Substrate 1800 × 1500'),X(-FP.subX)+6,Y(-FP.subY)+16);}
+function svgFpCir(){const N=FP.N;let s=`<svg viewBox="0 0 300 150" role="img" aria-label="안테나 등가회로">`;
+  if(FP.mode==='serp'){s+=`<text class="s-tm" x="8" y="22">Feed</text><path class="s-ln" d="M10 75 H28"/>`;const w=Math.min(36,240/N);let x=28;
+    for(let i=0;i<N;i++){s+=`<path d="${coilPath(x,75,3,w/3)}" fill="none" stroke="var(--copper)" stroke-width="2.4"/>`;x+=w;if(i<N-1){s+=`<path class="s-ln" d="M${x} 75 h4"/>`;x+=4;}}
+    s+=`<path class="s-ln" d="M${x} 75 H${x+10}"/>`+gnd(x+10,75)+`<text class="s-mono" x="150" y="128" text-anchor="middle">L_tot ≈ ${N} × L_seg (${L('직렬','series')})</text>`;}
+  else{const top=20,step=Math.min(22,100/N);s+=`<path class="s-ln" d="M10 70 H50"/><text class="s-tm" x="8" y="62">Feed</text>`;
+    for(let i=0;i<N;i++){const y=top+i*step+10;s+=`<path class="s-ln" d="M50 ${y} H90 M162 ${y} H210"/><path d="${coilPath(90,y,6,12)}" fill="none" stroke="var(--copper)" stroke-width="2.2"/><path class="s-mu" d="M70 ${y} v-6 M190 ${y} v-6"/>`;}
+    const y0=top+10,y1=top+(N-1)*step+10;s+=`<path class="s-ln" d="M50 ${y0} V${y1} M210 ${y0} V${y1} M210 ${(y0+y1)/2} H240"/>`+gnd(240,(y0+y1)/2);
+    s+=`<text class="s-mono" x="150" y="${y1+28}" text-anchor="middle">L_tot ≈ L_seg / ${N} (${L('병렬','parallel')})</text>`;}
+  return s+`</svg>`;}
+let FPREF={};
+function updParallel(){const r=fpModel(FP.mode,FP.N,FP.k);const refKey=FP.N+'|'+FP.k;if(!FPREF[refKey])FPREF[refKey]=fpModel('par',FP.N,FP.k).mean;
+  const Lt=FP.mode==='serp'?FP.N*FP.Lseg:FP.Lseg/FP.N;const V=FP.mode==='serp'?FP.Iseg*OMEGA*FP.N*FP.Lseg:FP.Iseg*OMEGA*FP.Lseg;const If=FP.mode==='serp'?FP.Iseg:FP.N*FP.Iseg;
+  $('#fp-n-o').textContent=FP.N;$('#fp-k-o').textContent=FP.k.toFixed(2)+' (λ = '+(22.1/FP.k).toFixed(1)+' m)';
+  $('#fp-l').textContent=(Lt*1e6).toFixed(2)+' µH';$('#fp-v').textContent=(V/1000).toFixed(2)+' kV';$('#fp-if').textContent=If.toFixed(0)+' A';
+  $('#fp-di').textContent=r.dI.toFixed(0)+' %';$('#fp-u').textContent='± '+r.u.toFixed(1)+' %';$('#fp-m').textContent=(r.mean/FPREF[refKey]*100).toFixed(0)+' %';
+  document.querySelectorAll('#fp-mode .btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===FP.mode));
+  $('#svg-fp-cir').innerHTML=svgFpCir();FP.r=r;drawHeat(r);
+  const xs=[],ysx=[],yy=[],ysy=[];const jm=(FP.NY-1)/2,im=(FP.NX-1)/2;
+  for(let i=0;i<FP.NX;i++){const x=-FP.Lx/2+i*FP.dx;if(Math.abs(x)<=FP.subX+1){xs.push(x);ysx.push(r.n[jm*FP.NX+i]/r.max);}}
+  for(let j=0;j<FP.NY;j++){const y=-FP.Ly/2+j*FP.dy;if(Math.abs(y)<=FP.subY+1){yy.push(y);ysy.push(r.n[j*FP.NX+im]/r.max);}}
+  drawChart($('#ch-parallel'),{xmin:-1050,xmax:1050,xstep:350,ymax:1,xlabel:L('위치 (mm)','position (mm)'),series:[{xs,ys:ysx,color:tok('--accent'),width:2.4},{xs:yy,ys:ysy,color:tok('--c-outer'),width:2.2}]});
+  sceneUpdate('parallel',true);}
+
+/* ================= D: PHASE ================= */
+const PH={phi:0,r:2,m:0};
+function phSets(phi,r,m){const th=phi*Math.PI/180;return [{srcs:[{turns:INNER,re:r,im:0},{turns:MIDDLE,re:m,im:0},{turns:OUTER,re:Math.cos(th),im:Math.sin(th)}]}];}
+function svgPhasor(){const c=100,R=74;const mx=Math.max(PH.r,1,PH.m);const th=PH.phi*Math.PI/180;
+  const arr=(ang,len,col,lab,dy)=>{const x=c+len*Math.cos(-ang),y=c+len*Math.sin(-ang);const hx=x-9*Math.cos(-ang-0.4),hy=y-9*Math.sin(-ang-0.4),gx=x-9*Math.cos(-ang+0.4),gy=y-9*Math.sin(-ang+0.4);
+    return `<path d="M${c} ${c} L${x.toFixed(1)} ${y.toFixed(1)}" stroke="${col}" stroke-width="3" fill="none"/><path d="M${x.toFixed(1)} ${y.toFixed(1)} L${hx.toFixed(1)} ${hy.toFixed(1)} L${gx.toFixed(1)} ${gy.toFixed(1)}z" fill="${col}"/><text class="s-tx" x="${(x+14*Math.cos(-ang)).toFixed(1)}" y="${(y+14*Math.sin(-ang)+(dy||0)).toFixed(1)}" text-anchor="middle" font-size="11">${lab}</text>`;};
+  let s=`<svg viewBox="0 0 200 200" role="img" aria-label="전류 페이저"><circle cx="${c}" cy="${c}" r="${R}" class="s-mu" stroke-dasharray="3 4"/><path class="s-mu" d="M${c-R-8} ${c} H${c+R+8} M${c} ${c-R-8} V${c+R+8}"/>`;
+  s+=arr(0,R*PH.r/mx,'var(--c-inner)','I_in',PH.m>0?-8:0);if(PH.m>0)s+=arr(0,R*PH.m/mx,'var(--c-mid)','I_mid',12);s+=arr(th,R/mx,'var(--c-outer)','I_out');
+  s+=`<text class="s-mono" x="${c}" y="196" text-anchor="middle">φ = ${PH.phi}°</text></svg>`;return s;}
+let PHREF={};
+function updPhase(){const n=circModel(phSets(PH.phi,PH.r,PH.m));const p=lineProfile(n);const st=stats(p.ys,p.xs);
+  const key=PH.r+'|'+PH.m;if(!PHREF[key]){const n0=circModel(phSets(0,PH.r,PH.m));const p0=lineProfile(n0);PHREF[key]={p0,st0:stats(p0.ys,p0.xs),g0:Math.max(...n0)};}
+  const R0=PHREF[key];
+  $('#ph-phi-o').textContent=PH.phi+'°';$('#ph-r-o').textContent=PH.r.toFixed(2);$('#ph-m-o').textContent=PH.m.toFixed(2);
+  $('#ph-u').textContent='± '+st.u.toFixed(1)+' %';$('#ph-mean').textContent=(st.mean/R0.st0.mean*100).toFixed(0)+' %';$('#ph-c').textContent=(st.center*100).toFixed(0)+' %';
+  $('#ph-z').textContent=PH.m>0?'3-zone':'2-zone';
+  $('#svg-ph-pha').innerHTML=svgPhasor();$('#svg-ph-top').innerHTML=svgSpTop({ai:PH.r,ao:1},PH.m);
+  PH.n=n;PH.max=R0.g0;
+  const ymax=Math.max(1,st.max/R0.st0.max);
+  drawChart($('#ch-phase'),{xmin:-150,xmax:150,xstep:50,ymax:Math.ceil(ymax*4)/4,xlabel:'r (mm)',series:[{xs:R0.p0.xs,ys:norm(R0.p0.ys,R0.st0.max),color:tok('--muted'),dash:true,width:1.6},{xs:p.xs,ys:norm(p.ys,R0.st0.max),color:tok('--accent'),width:2.6}]});
+  sceneUpdate('phase');}
+
+/* ================= THREE.JS ================= */
+const T3={ok:typeof THREE!=='undefined',renderer:null,scenes:{},active:null,t:0};
+function label(scene,text,pos,col,sz){const cv=document.createElement('canvas');const FONT='600 40px "Google Sans", "Gowun Batang", system-ui, sans-serif';const m=cv.getContext('2d');m.font=FONT;cv.width=Math.ceil(m.measureText(text).width)+24;cv.height=96;const c=cv.getContext('2d');
+  c.font='600 40px "Google Sans", "Gowun Batang", system-ui, sans-serif';c.fillStyle=col||'#E6E3EE';c.textBaseline='middle';c.fillText(text,8,48);
+  const tx=new THREE.CanvasTexture(cv);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));const s=sz||0.34;sp.scale.set(s*cv.width/96,s,1);
+  sp.center.set(0,0.5);sp.renderOrder=10;sp.position.copy(pos);scene.add(sp);return sp;}
+function tube(scene,curve,col,r,seg){const m=new THREE.Mesh(new THREE.TubeGeometry(curve,seg||300,r||0.035,8,false),new THREE.MeshStandardMaterial({color:col,metalness:.55,roughness:.35}));scene.add(m);return m;}
+function makeCoil(scene,curve,hex,nd,r){const mat=new THREE.MeshStandardMaterial({color:0xB87333,metalness:.55,roughness:.35,emissive:new THREE.Color(hex),emissiveIntensity:.3});
+  const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,400,r||0.035,8,false),mat);scene.add(mesh);const dots=[];const dg=new THREE.SphereGeometry(Math.max(0.055,(r||0.035)*1.7),10,10);
+  for(let i=0;i<(nd||26);i++){const d=new THREE.Mesh(dg,new THREE.MeshBasicMaterial({color:hex,transparent:true}));scene.add(d);dots.push({m:d,u0:(i+0.5)/(nd||26)});}
+  return {curve,mat,mesh,dots,amp:1,phase:0,w:2,swing:0.02,ampAt:null};}
+function animCoil(c,t){const s=Math.sin(c.w*t+c.phase);c.mat.emissiveIntensity=0.12+0.9*c.amp*Math.abs(s);
+  for(const d of c.dots){const a=c.ampAt?c.ampAt(d.u0)*c.amp:c.amp;let u=d.u0+c.swing*a*s;u=Math.min(0.999,Math.max(0.001,u));d.m.position.copy(c.curve.getPointAt(u));
+    d.m.material.opacity=0.2+0.8*Math.min(1,Math.abs(a*s));d.m.scale.setScalar(0.5+0.8*Math.min(1,Math.abs(a)));}}
+function spiral(r0,r1,turns,yf,ph){const pts=[];const n=Math.round(80*turns);for(let k=0;k<=n;k++){const t=k/n,th=(ph||0)+t*turns*2*Math.PI,r=r0+(r1-r0)*t;pts.push(new THREE.Vector3(r*Math.cos(th),yf(r,t),r*Math.sin(th)));}return new THREE.CatmullRomCurve3(pts);}
+function helix(r,y0,y1,turns){const pts=[];const n=Math.round(80*turns);for(let k=0;k<=n;k++){const t=k/n,th=t*turns*2*Math.PI;pts.push(new THREE.Vector3(r*Math.cos(th),y0+(y1-y0)*t,r*Math.sin(th)));}return new THREE.CatmullRomCurve3(pts);}
+function plasma(scene,w,h,ys,ops){const cv=document.createElement('canvas');const tx=new THREE.CanvasTexture(cv);const meshes=[];
+  ys.forEach((y,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tx,transparent:true,opacity:ops[i],blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.y=y;scene.add(m);meshes.push(m);});
+  return {cv,tx,meshes};}
+function cylChamber(scene,R,y0,y1){const mat=new THREE.LineBasicMaterial({color:0x5d6680,transparent:true,opacity:.55});
+  for(const y of [y0,y1]){const pts=[];for(let k=0;k<=96;k++){const a=k/96*2*Math.PI;pts.push(new THREE.Vector3(R*Math.cos(a),y,R*Math.sin(a)));}scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat));}
+  for(let k=0;k<12;k++){const a=k/12*2*Math.PI;scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(R*Math.cos(a),y0,R*Math.sin(a)),new THREE.Vector3(R*Math.cos(a),y1,R*Math.sin(a))]),mat));}}
+function waferESC(scene){const w=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,0.03,64),new THREE.MeshStandardMaterial({color:0x9aa3b5,metalness:.85,roughness:.25}));w.position.y=0.05;scene.add(w);
+  const e=new THREE.Mesh(new THREE.CylinderGeometry(1.62,1.62,0.25,64),new THREE.MeshStandardMaterial({color:0x2e3444,metalness:.3,roughness:.7}));e.position.y=-0.09;scene.add(e);}
+function windowDisk(scene,R,y){const m=new THREE.Mesh(new THREE.CylinderGeometry(R,R,0.12,72),new THREE.MeshStandardMaterial({color:0xbfd4ff,transparent:true,opacity:.18,roughness:.1,depthWrite:false}));m.position.y=y;scene.add(m);}
+function lights(scene){scene.add(new THREE.AmbientLight(0xffffff,.55));const d=new THREE.DirectionalLight(0xffffff,.85);d.position.set(3,6,4);scene.add(d);}
+function newScene(dist,ty,phi){const scene=new THREE.Scene();lights(scene);return {scene,cam:new THREE.PerspectiveCamera(38,4/3,0.1,200),orb:{th:0.75,ph:phi||1.05,dist,ty},coils:[],auto:true,plasma:null};}
+/* powered (RF) and grounded connections */
+const RFC=0xE0453A,GNDC=0x9AA3B5;
+const V3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+function lead(scene,pts,col,r){return tube(scene,new THREE.CatmullRomCurve3(pts.map(V3),false,'catmullrom',0.05),col,r||0.03,80);}
+function term(scene,p,kind){const rf=kind==='rf';const m=new THREE.Mesh(new THREE.SphereGeometry(0.08,16,16),new THREE.MeshStandardMaterial({color:rf?RFC:GNDC,emissive:rf?RFC:0x000000,emissiveIntensity:rf?.6:0,metalness:.4,roughness:.4}));m.position.copy(p.isVector3?p:V3(p));scene.add(m);return m;}
+function rfLead(scene,pts){const a=lead(scene,pts,RFC,0.032);const t=term(scene,pts[pts.length-1],'rf');return [a,t];}
+function gndLead(scene,pts){const a=lead(scene,pts,GNDC,0.03);const t=term(scene,pts[0],'gnd');return [a,t];}
+function gndSym(scene,p){const mat=new THREE.MeshStandardMaterial({color:GNDC,metalness:.6,roughness:.4});const g=new THREE.Group();
+  [[0.36,0],[0.24,-0.08],[0.12,-0.16]].forEach(([w,dy])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.03,0.03),mat);b.position.set(0,dy,0);g.add(b);});
+  const st=new THREE.Mesh(new THREE.BoxGeometry(0.03,0.2,0.03),mat);st.position.set(0,0.1,0);g.add(st);g.position.copy(V3(p));scene.add(g);return g;}
+function lid(scene,R,y){const t=new THREE.Mesh(new THREE.TorusGeometry(R,0.05,10,140),new THREE.MeshStandardMaterial({color:GNDC,metalness:.75,roughness:.3}));t.rotation.x=Math.PI/2;t.position.y=y;scene.add(t);gndSym(scene,[R+0.35,y-0.05,0]);
+  lead(scene,[[R,y,0],[R+0.35,y+0.15,0]],GNDC,0.025);return t;}
+function box3(scene,p,w,h,d){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:0x4a5166,metalness:.5,roughness:.5}));b.position.copy(V3(p));scene.add(b);return b;}
+function vvc3(scene,p){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.12,0.3,24),new THREE.MeshStandardMaterial({color:0xD9D2C3,metalness:.3,roughness:.4}));m.rotation.z=Math.PI/2;m.position.copy(V3(p));scene.add(m);return m;}
+const P3=(c,u)=>{const v=c.curve.getPointAt(u);return [v.x,v.y,v.z];};
+
+const BUILD={
+ overview(){const S=newScene(8.4,0.95);const s=S.scene;cylChamber(s,2.3,-0.2,1.6);windowDisk(s,2.3,1.66);waferESC(s);
+   const c=makeCoil(s,spiral(0.6,1.2,3,()=>1.82),0xF2A541,40);S.coils.push(c);
+   lid(s,2.35,1.72);box3(s,[0,2.95,0],1.0,0.42,0.6);label(s,'RF Matcher',new THREE.Vector3(0.55,3.05,0),'#E6E3EE');
+   const a0=P3(c,0),a1=P3(c,1);
+   rfLead(s,[[0,2.74,0],[0.2,2.35,0],[a0[0],2.05,a0[2]],a0]);
+   gndLead(s,[a1,[a1[0],2.15,a1[2]],[2.35,2.15,0],[2.35,1.77,0]]);
+   label(s,'Powered (RF)',new THREE.Vector3(-1.5,2.45,0),'#FF7A6E',0.34);label(s,'Grounded Lid',new THREE.Vector3(-2.9,1.45,0.6),'#C9CEDA',0.34);
+   S.plasma=plasma(s,4.8,4.8,[1.5,1.2,0.9,0.6,0.3],[.3,.24,.2,.16,.13]);
+   label(s,'Dielectric Window',new THREE.Vector3(2.4,1.7,0),'#BFD4FF');label(s,'Single Spiral Coil',new THREE.Vector3(1.3,2.15,0),'#F2A541');label(s,'Wafer Ø300',new THREE.Vector3(1.7,0.05,0.4),'#C9CEDA');
+   S.upd=()=>{paintGrid(S.plasma.cv,OV.n,G.N,G.N,OV.max,true);S.plasma.tx.needsUpdate=true;};return S;},
+ splitter(){const S=newScene(8.4,0.95);const s=S.scene;cylChamber(s,2.3,-0.2,1.6);windowDisk(s,2.3,1.66);waferESC(s);
+   const ci=makeCoil(s,spiral(0.3,0.6,3,()=>1.82,Math.PI),0xF2A541,30),co=makeCoil(s,spiral(1.45,1.7,2,()=>1.82),0x4CC3D9,40);S.coils.push(ci,co);
+   lid(s,2.35,1.72);box3(s,[0,2.95,0],1.1,0.42,0.6);
+   const i0=P3(ci,0),i1=P3(ci,1),o0=P3(co,0),o1=P3(co,1);
+   rfLead(s,[[-0.3,2.74,0],[i0[0],2.3,0],[i0[0],2.0,0],i0]);
+   vvc3(s,[1.0,2.45,0]);lead(s,[[0.3,2.74,0],[0.6,2.5,0],[0.85,2.45,0]],RFC,0.032);
+   rfLead(s,[[1.15,2.45,0],[o0[0],2.3,0],[o0[0],2.0,0],o0]);
+   gndLead(s,[i1,[i1[0],2.12,0],[-2.35,2.12,0],[-2.35,1.77,0]]);
+   gndLead(s,[o1,[o1[0],2.12,0],[2.35,2.12,0],[2.35,1.77,0]]);
+   label(s,'RF Matcher + Splitter',new THREE.Vector3(0.62,3.05,0),'#E6E3EE');label(s,'VVC',new THREE.Vector3(1.0,2.7,0),'#E6E3EE',0.26);
+   label(s,'Inner Coil',new THREE.Vector3(-0.2,2.05,0.6),'#F2A541');label(s,'Outer Coil',new THREE.Vector3(1.7,2.0,0.4),'#4CC3D9');
+   label(s,'Grounded Lid',new THREE.Vector3(-2.9,1.45,0.6),'#C9CEDA',0.34);
+   S.plasma=plasma(s,4.8,4.8,[1.5,1.2,0.9,0.6,0.3],[.3,.24,.2,.16,.13]);
+   S.upd=()=>{const sp=SP.sp,m=Math.max(sp.ai,sp.ao);ci.amp=sp.ai/m;co.amp=sp.ao/m;const pi=Math.atan2(sp.Iin[1],sp.Iin[0]),po=Math.atan2(sp.Iout[1],sp.Iout[0]);ci.phase=pi;co.phase=po;
+     paintGrid(S.plasma.cv,SP.n,G.N,G.N,SP.max,true);S.plasma.tx.needsUpdate=true;};return S;},
+ 'dual-rfg'(){const S=newScene(8.4,0.95);const s=S.scene;waferESC(s);
+   const side=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,0.9,72,1,true),new THREE.MeshStandardMaterial({color:0xE8DCC8,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));side.position.y=0.75;s.add(side);
+   const Rs=3.425,cy=-1.425;const cap=new THREE.Mesh(new THREE.SphereGeometry(Rs,72,18,0,2*Math.PI,0,Math.asin(2.2/Rs)),new THREE.MeshStandardMaterial({color:0xE8DCC8,transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));cap.position.y=cy;s.add(cap);
+   const ct=makeCoil(s,spiral(0.25,1.0,3,r=>cy+Math.sqrt(Rs*Rs-r*r)+0.07),0xF2A541,36),cs=makeCoil(s,helix(2.28,0.45,1.05,3),0x4CC3D9,48);S.coils.push(ct,cs);
+   const sh=new THREE.Mesh(new THREE.TorusGeometry(2.31,0.04,8,120),new THREE.MeshStandardMaterial({color:0x9aa3b5,metalness:.7,roughness:.3}));sh.rotation.x=Math.PI/2;sh.position.y=1.22;s.add(sh);
+   gndSym(s,[2.75,1.15,0.9]);lead(s,[[2.18,1.22,0.9],[2.75,1.32,0.9]],GNDC,0.025);
+   const t0=P3(ct,0),t1=P3(ct,1),s0=P3(cs,0),s1=P3(cs,1);
+   box3(s,[0,3.0,0],1.0,0.4,0.6);label(s,'Top RF Matcher',new THREE.Vector3(0.55,3.1,0),'#E6E3EE',0.3);
+   rfLead(s,[[0,2.8,0],[t0[0],2.45,t0[2]],t0]);
+   gndLead(s,[t1,[t1[0],2.25,t1[2]],[2.31,2.25,0],[2.31,1.26,0]]);
+   box3(s,[3.5,0.45,0],0.6,0.4,0.8);label(s,'Side RF Matcher',new THREE.Vector3(3.1,0.85,0),'#E6E3EE',0.3);
+   rfLead(s,[[3.2,0.45,0],[2.75,0.45,0],s0]);
+   gndLead(s,[s1,[2.31,1.13,0],[2.31,1.19,0]]);
+   label(s,'Top Coil · 1.8 MHz',new THREE.Vector3(0.6,2.35,0),'#F2A541');label(s,'Side Coil · 2.05 MHz',new THREE.Vector3(2.45,0.75,0),'#4CC3D9');label(s,'Ground Shield',new THREE.Vector3(2.45,1.3,0.3),'#C9CEDA',0.34);
+   S.plasma=plasma(s,4.8,4.8,[1.15,0.9,0.65,0.4,0.2],[.3,.24,.2,.16,.13]);
+   S.upd=()=>{const m=Math.max(Math.sqrt(HD.top),Math.sqrt(HD.side),1);ct.amp=Math.sqrt(HD.top)/m;cs.amp=Math.sqrt(HD.side)/m;ct.w=2.0;cs.w=HD.same?2.0:2.0*2.05/1.8;cs.phase=HD.same?Math.PI:0;
+     paintGrid(S.plasma.cv,HD.n,G.N,G.N,HD.max,true);S.plasma.tx.needsUpdate=true;};return S;},
+ parallel(){const S=newScene(17,0.6,0.95);const s=S.scene;
+   const bx=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(11.5,2.4,10)),new THREE.LineBasicMaterial({color:0x5d6680}));bx.position.y=1.2;s.add(bx);
+   const sub=new THREE.Mesh(new THREE.BoxGeometry(9,0.05,7.5),new THREE.MeshStandardMaterial({color:0x8fa3b8,transparent:true,opacity:.55,metalness:.2}));sub.position.y=0.1;s.add(sub);
+   S.plasma=plasma(s,11.5,10,[1.7,1.3,0.9,0.5],[.4,.3,.24,.18]);S.ant=new THREE.Group();s.add(S.ant);
+   label(s,'Substrate 1800 × 1500',new THREE.Vector3(5.4,0.15,4.6),'#C9CEDA',0.5);S.key='';
+   S.upd=()=>{const key=FP.mode+'|'+FP.N+'|'+FP.k;if(key!==S.key){S.key=key;rebuildAnt(S);}paintGrid(S.plasma.cv,FP.r.n,FP.NX,FP.NY,FP.r.gmax,true);S.plasma.tx.needsUpdate=true;};return S;},
+ phase(){const S=newScene(8.4,0.95);const s=S.scene;cylChamber(s,2.3,-0.2,1.6);windowDisk(s,2.3,1.66);waferESC(s);
+   const ci=makeCoil(s,spiral(0.3,0.6,3,()=>1.82,Math.PI),0xF2A541,30),cm=makeCoil(s,spiral(0.95,1.1,2,()=>1.82,Math.PI/2),0xB98AE0,30),co=makeCoil(s,spiral(1.45,1.7,2,()=>1.82),0x4CC3D9,40);S.coils.push(ci,cm,co);
+   lid(s,2.35,1.72);box3(s,[0,2.95,0],1.2,0.42,0.7);label(s,'Splitter + Phase Shifter',new THREE.Vector3(0.68,3.05,0),'#E6E3EE',0.3);
+   const i0=P3(ci,0),i1=P3(ci,1),m0=P3(cm,0),m1=P3(cm,1),o0=P3(co,0),o1=P3(co,1);
+   rfLead(s,[[-0.35,2.74,0],[i0[0],2.3,0],[i0[0],2.0,0],i0]);
+   rfLead(s,[[0.3,2.74,0],[o0[0],2.3,0],[o0[0],2.0,0],o0]);
+   gndLead(s,[i1,[i1[0],2.12,0],[-2.35,2.12,0],[-2.35,1.77,0]]);
+   gndLead(s,[o1,[o1[0],2.12,0],[2.35,2.12,0],[2.35,1.77,0]]);
+   S.midParts=[...rfLead(s,[[0,2.74,0.3],[m0[0],2.3,0.7],[m0[0],2.0,m0[2]],m0]),...gndLead(s,[m1,[m1[0],2.12,m1[2]],[0,2.12,2.35],[0,1.77,2.35]])];
+   label(s,'Grounded Lid',new THREE.Vector3(-2.9,1.45,0.6),'#C9CEDA',0.34);
+   label(s,'Inner',new THREE.Vector3(-0.3,2.05,0.5),'#F2A541');label(s,'Middle',new THREE.Vector3(0.9,2.1,0.3),'#B98AE0');label(s,'Outer',new THREE.Vector3(1.8,2.0,0.3),'#4CC3D9');
+   S.plasma=plasma(s,4.8,4.8,[1.5,1.2,0.9,0.6,0.3],[.3,.24,.2,.16,.13]);
+   S.upd=()=>{const m=Math.max(PH.r,1,PH.m);ci.amp=PH.r/m;cm.amp=PH.m/m;co.amp=1/m;co.phase=PH.phi*Math.PI/180;cm.mesh.visible=PH.m>0;cm.dots.forEach(d=>d.m.visible=PH.m>0);(S.midParts||[]).forEach(o=>o.visible=PH.m>0);
+     paintGrid(S.plasma.cv,PH.n,G.N,G.N,Math.max(PH.max,Math.max(...PH.n)),true);S.plasma.tx.needsUpdate=true;};return S;}
+};
+function rebuildAnt(S){const g=S.ant;while(g.children.length){const o=g.children.pop();o.geometry&&o.geometry.dispose();}S.coils=[];
+  const sc=1/200,yA=1.95,S2=FP.Sseg/2*sc,ants=fpAnt(FP.mode,FP.N,FP.k);
+  ants.forEach((a,i)=>{const x=a.x*sc;const p0=new THREE.Vector3(x,yA,a.dir>0?-S2:S2),p1=new THREE.Vector3(x,yA,a.dir>0?S2:-S2);
+    const c=makeCoil(g,new THREE.LineCurve3(p0,p1),0xFFE8A3,22,0.07);c.swing=0.06;c.ampAt=a.amp;c.w=1.6;S.coils.push(c);});
+  const cu=new THREE.MeshStandardMaterial({color:0xB87333,metalness:.55,roughness:.35});
+  const bar=(x0,x1,z,y,col)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(x0,y,z),new THREE.Vector3(x1,y,z)),8,0.07,8,false),new THREE.MeshStandardMaterial({color:col,metalness:.5,roughness:.4}));g.add(m);};
+  const xs=ants.map(a=>a.x*sc);
+  if(FP.mode==='serp'){for(let i=0;i<ants.length-1;i++){const z=(i%2===0)?S2:-S2;const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(xs[i],yA,z),new THREE.Vector3((xs[i]+xs[i+1])/2,yA,z+(z>0?0.45:-0.45)),new THREE.Vector3(xs[i+1],yA,z)]),30,0.07,8,false),cu);g.add(m);}
+    const last=ants.length-1,zl=ants[last].dir>0?S2:-S2;bar(xs[0],xs[0]-0.6,-S2,yA,RFC);bar(xs[last],xs[last]+0.6,zl,yA,GNDC);
+    const mb=box3(g,[xs[0]-1.4,2.9,-S2],0.9,0.4,0.6);lead(g,[[xs[0]-1.4,2.7,-S2],[xs[0]-0.6,yA,-S2]],RFC,0.06);term(g,[xs[0]-0.6,yA,-S2],'rf');
+    gndSym(g,[xs[last]+0.6,yA-0.35,zl]);term(g,[xs[last]+0.6,yA,zl],'gnd');
+    label(g,'RF Matcher → Feed (Powered)',new THREE.Vector3(xs[0]-1.8,3.35,-S2),'#FF7A6E',0.45);label(g,'Ground',new THREE.Vector3(xs[last]+0.8,yA+0.3,zl),'#C9CEDA',0.45);}
+  else if(FP.mode==='par'){bar(xs[0],xs[xs.length-1],-S2,yA,RFC);bar(xs[0],xs[xs.length-1],S2,yA,GNDC);
+    box3(g,[xs[0]-1.4,2.9,-S2],0.9,0.4,0.6);lead(g,[[xs[0]-1.4,2.7,-S2],[xs[0],yA,-S2]],RFC,0.06);term(g,[xs[0],yA,-S2],'rf');
+    gndSym(g,[xs[xs.length-1]+0.5,yA-0.35,S2]);lead(g,[[xs[xs.length-1],yA,S2],[xs[xs.length-1]+0.5,yA-0.15,S2]],GNDC,0.05);
+    label(g,'RF Matcher → Feed bar (Powered)',new THREE.Vector3(xs[0]-1.8,3.35,-S2),'#FF7A6E',0.45);label(g,'Ground bar',new THREE.Vector3(xs[xs.length-1]+0.7,yA+0.3,S2),'#C9CEDA',0.45);}
+  else{const e=xs.filter((_,i)=>i%2===0),o=xs.filter((_,i)=>i%2===1);bar(e[0],e[e.length-1],-S2-0.25,yA+0.12,RFC);bar(e[0],e[e.length-1],S2+0.25,yA+0.12,GNDC);
+    if(o.length){bar(o[0],o[o.length-1],S2+0.5,yA-0.12,RFC);bar(o[0],o[o.length-1],-S2-0.5,yA-0.12,GNDC);}
+    box3(g,[xs[0]-1.4,2.9,0],0.9,0.4,0.6);lead(g,[[xs[0]-1.4,2.7,0],[xs[0]-1.4,yA+0.12,-S2-0.25],[e[0],yA+0.12,-S2-0.25]],RFC,0.05);
+    if(o.length)lead(g,[[xs[0]-1.4,2.7,0],[xs[0]-1.4,yA-0.12,S2+0.5],[o[0],yA-0.12,S2+0.5]],RFC,0.05);
+    label(g,'RF Matcher → two Feed bars (Powered)',new THREE.Vector3(xs[0]-1.8,3.35,0),'#FF7A6E',0.45);label(g,'Ground bars (both ends)',new THREE.Vector3(xs[xs.length-1]+0.6,yA+0.4,S2+0.5),'#C9CEDA',0.45);
+    ants.forEach((a,i)=>{const z1=a.dir>0?-S2:S2;const zf=a.dir>0?-S2-0.25:S2+0.5,zg=a.dir>0?S2+0.25:-S2-0.5,yf=a.dir>0?yA+0.12:yA-0.12;
+      [[z1,zf,yf],[-z1,zg,yf]].forEach(([za,zb,yy])=>{g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(xs[i],yA,za),new THREE.Vector3(xs[i],yy,zb)),4,0.05,6,false),cu));});});}}
+function getScene(name){if(!T3.ok)return null;if(!T3.scenes[name]){T3.scenes[name]=BUILD[name]();T3.scenes[name].upd();}return T3.scenes[name];}
+function sceneUpdate(name){const S=T3.scenes[name];if(S)S.upd();}
+function ensureRenderer(){if(T3.renderer)return T3.renderer;const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.setClearColor(0x0B0E17,1);T3.renderer=r;
+  const el=r.domElement;let drag=null;
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);const S=T3.scenes[T3.active];if(S)S.auto=false;el.parentElement&&(el.parentElement.style.cursor='grabbing');});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const S=T3.scenes[T3.active];if(!S)return;S.orb.th-=(e.clientX-drag.x)*0.008;S.orb.ph=Math.min(1.5,Math.max(0.2,S.orb.ph-(e.clientY-drag.y)*0.008));drag={x:e.clientX,y:e.clientY};});
+  const up=()=>{drag=null;el.parentElement&&(el.parentElement.style.cursor='grab');};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{const S=T3.scenes[T3.active];if(!S)return;e.preventDefault();S.orb.dist=Math.min(S.orb.dist*2.2,Math.max(S.orb.dist*0.3,S.orb.dist*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+  return r;}
+function show3D(name,host){if(!T3.ok){host.innerHTML='<p style="color:#D9DCE8;padding:16px;font-size:13px">'+L('3D 라이브러리를 불러오지 못했습니다. 2D 보기를 사용하십시오.','The 3D library did not load. Use the 2D view.')+'</p>';return;}
+  const S=getScene(name);const r=ensureRenderer();if(r.domElement.parentElement!==host)host.insertBefore(r.domElement,host.firstChild);T3.active=name;resize3D();}
+function resize3D(){if(!T3.renderer||!T3.active)return;const host=T3.renderer.domElement.parentElement;if(!host)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;
+  T3.renderer.setSize(w,h,false);const S=T3.scenes[T3.active];S.cam.aspect=w/h;S.cam.updateProjectionMatrix();}
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-last)/1000);last=now;if(!T3.active||!T3.renderer||document.hidden)return;
+  const host=T3.renderer.domElement.parentElement;if(!host||host.offsetParent===null)return;const S=T3.scenes[T3.active];if(!REDUCED)T3.t+=dt;
+  if(S.auto&&!REDUCED)S.orb.th+=dt*0.12;const o=S.orb;S.cam.position.set(o.dist*Math.sin(o.ph)*Math.cos(o.th),o.ty+o.dist*Math.cos(o.ph),o.dist*Math.sin(o.ph)*Math.sin(o.th));S.cam.lookAt(0,o.ty,0);
+  for(const c of S.coils)animCoil(c,T3.t);T3.renderer.render(S.scene,S.cam);}
+requestAnimationFrame(loop);
+
+/* ================= wiring ================= */
+const UPD={overview:updOverview,splitter:updSplitter,'dual-rfg':updDual,parallel:updParallel,phase:updPhase,cases:()=>{}};
+const done={};
+function showTab(name){if(!UPD[name])name='overview';document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===name?'true':'false'));
+  document.querySelectorAll('.panel').forEach(p=>p.hidden=p.dataset.panel!==name);UPD[name]();done[name]=true;
+  const panel=document.querySelector(`.panel[data-panel="${name}"]`);const v3=panel&&panel.querySelector('.v3d');if(v3&&!v3.hidden)show3D(name,v3.querySelector('.stage3d'));else T3.active=null;
+  try{localStorage.setItem('icp-tab',name);}catch(e){}}
+let CUR=null;
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{const n=t.dataset.tab;CUR=n;showTab(n);try{if(location.hash.slice(1)!==n)location.hash=n;}catch(e){}}));
+window.addEventListener('hashchange',()=>{const n=location.hash.slice(1);if(n&&n!==CUR&&UPD[n]){CUR=n;showTab(n);}});
+document.querySelectorAll('.panel').forEach(p=>{const seg=p.querySelector('.seg');if(!seg)return;seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+  seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const is3=b.dataset.view==='3d';p.querySelector('.v2d').hidden=is3;p.querySelector('.v3d').hidden=!is3;
+  if(is3)show3D(p.dataset.panel,p.querySelector('.stage3d'));else{T3.active=null;UPD[p.dataset.panel]();}}));});
+const bind=(id,fn)=>$(id).addEventListener('input',e=>fn(+e.target.value));
+bind('#ov-sig',v=>{OV.sigma=v;updOverview();});
+bind('#sp-c',v=>{SP.C=v;updSplitter();});$('#sp-best').addEventListener('click',spBest);$('#sp-nocap').addEventListener('click',()=>{SP.C=null;updSplitter();});
+bind('#hd-top',v=>{HD.top=v;updDual();});bind('#hd-side',v=>{HD.side=v;updDual();});
+$('#hd-off').addEventListener('click',()=>{HD.same=false;updDual();});$('#hd-same').addEventListener('click',()=>{HD.same=true;updDual();});
+document.querySelectorAll('#fp-mode .btn').forEach(b=>b.addEventListener('click',()=>{FP.mode=b.dataset.mode;updParallel();}));
+bind('#fp-n',v=>{FP.N=v;updParallel();});bind('#fp-k',v=>{FP.k=v;updParallel();});
+bind('#ph-phi',v=>{PH.phi=v;updPhase();});bind('#ph-r',v=>{PH.r=v;updPhase();});bind('#ph-m',v=>{PH.m=v;updPhase();});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{const a=document.querySelector('.panel:not([hidden])');if(a)UPD[a.dataset.panel]();resize3D();},120);});
+const redraw=()=>{const a=document.querySelector('.panel:not([hidden])');if(a)UPD[a.dataset.panel]();};
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+$('#svg-ov').innerHTML=svgOverview();
+const root=document.documentElement;
+function effTheme(){const t=root.getAttribute('data-theme');if(t)return t;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+function syncToggles(){const lg=root.getAttribute('data-lang')||'ko',th=effTheme();
+  document.querySelectorAll('[data-lang-set]').forEach(b=>{b.classList.toggle('on',b.dataset.langSet===lg);b.setAttribute('aria-pressed',b.dataset.langSet===lg);});
+  document.querySelectorAll('[data-theme-set]').forEach(b=>{b.classList.toggle('on',b.dataset.themeSet===th);b.setAttribute('aria-pressed',b.dataset.themeSet===th);});}
+document.querySelectorAll('[data-lang-set]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.langSet;root.setAttribute('data-lang',v);root.setAttribute('lang',v);
+  try{localStorage.setItem('icp-lang',v);}catch(e){}$('#svg-ov').innerHTML=svgOverview();syncToggles();redraw();}));
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.themeSet;root.setAttribute('data-theme',v);try{localStorage.setItem('icp-theme',v);}catch(e){}syncToggles();}));
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncToggles);
+syncToggles();
+let start=location.hash.slice(1);if(!UPD[start]){try{start=localStorage.getItem('icp-tab')||'overview';}catch(e){start='overview';}}
+
+CUR=start;showTab(start);
+})();
+</script>
+
+</body>
+</html>
