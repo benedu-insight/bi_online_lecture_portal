@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PLAD v5 — Interactive Lesson · Benedu Insight</title>
+<link rel="icon" type="image/png" href="https://raw.githubusercontent.com/benedu-insight/benedu-insight.github.io/refs/heads/main/logo_png/benedu_insight_Symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8FAFB; --card:#FFFFFF; --border:#E2E8F0; --line:#EEF2F6;
+  --text:#1A202C; --ink2:#334155; --muted:#64748B; --label:#94A3B8;
+  --green:#0F8C50; --green-lt:#E6F4ED; --green-dk:#0A6B3C;
+  --purple:#7030A0; --purple-lt:#F0E8F8; --purple-mid:#9B59D0; --purple-dk:#521A78;
+  --coral:#E8553B; --coral-lt:#FDEEEA; --coral-dk:#8A2E1C;
+  --amber:#B7791F; --amber-lt:#FEF6E4; --amber-dk:#7A4E0B;
+  --shadow:0 2px 12px rgba(15,23,42,.06);
+  --hdr:56px; --side:440px;
+  --sans:'Google Sans',system-ui,sans-serif;
+  --mono:var(--sans);
+  --serif:var(--sans);
+  --code:'JetBrains Mono','Noto Sans KR',ui-monospace,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html[lang=ko]{--sans:'Google Sans','Noto Sans KR',system-ui,sans-serif}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit}
+
+/* ── Header ── */
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:50;display:flex;align-items:center;gap:14px;
+  padding:0 20px;background:var(--card);border-bottom:1px solid var(--border)}
+.hdr-logo{height:32px;display:block}
+.hdr-div{width:1px;height:26px;background:var(--border)}
+.hdr-title{font-size:15px;font-weight:700;color:var(--purple);line-height:1.2;white-space:nowrap}
+.hdr-sub{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--label);margin-top:2px;white-space:nowrap}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.lang-toggle{display:flex;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;padding:3px;gap:2px}
+.lang-btn{font-family:'Google Sans','Noto Sans KR',sans-serif;white-space:nowrap;font-size:12px;font-weight:600;padding:3px 12px;border-radius:16px;border:none;background:transparent;color:var(--muted);cursor:pointer;transition:all .18s}
+.lang-btn.active{background:var(--purple);color:#fff}
+
+/* ── App grid ── */
+.app{position:fixed;top:var(--hdr);left:0;right:0;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
+.stage{display:flex;flex-direction:column;gap:8px;padding:10px 10px 10px 12px;min-width:0;min-height:0}
+
+/* recipe bar */
+.recipe{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow:hidden;flex-shrink:0;padding:0 2px}
+.recipe-k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--label);margin-right:6px;white-space:nowrap}
+.rp{font-size:11px;font-weight:600;color:var(--label);padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:var(--card);white-space:nowrap;transition:all .2s}
+.rp.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 2px 8px rgba(112,48,160,.25)}
+.rp.done{color:var(--muted)}
+.rp-sep{color:var(--border);font-size:10px}
+
+/* canvas card */
+.canvas-card{flex:1;min-height:0;position:relative;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.cv-wrap{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sbar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line);min-height:36px;flex-wrap:wrap;flex-shrink:0}
+.rd{font-family:var(--sans);font-variant-numeric:tabular-nums;font-size:11px;color:var(--ink2);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.rd b{font-weight:500;color:var(--label);margin-right:4px}
+.rd.on{border-color:#d9c6ec;background:var(--purple-lt);color:var(--purple-dk)}
+.rd.slow{color:var(--muted);background:transparent;border-style:dashed}
+.sbar-sp{flex:1}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink2);white-space:nowrap}
+.lg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.lg i.ion{box-shadow:0 0 0 2px rgba(232,85,59,.25)}
+.lg i.pw{border-radius:2px;background:#CBD5E1;border:1px solid #94A3B8}
+.lbl-btn{font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}
+.lbl-btn.on{background:var(--purple-lt);color:var(--purple);border-color:#d9c6ec}
+.msg{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--green-lt);color:var(--green-dk);white-space:nowrap}
+.msg.warn{background:var(--coral-lt);color:var(--coral-dk)}
+.msg.info{background:var(--purple-lt);color:var(--purple-dk)}
+.msg:empty{display:none}
+sub,sup{font-size:.72em;line-height:0}
+
+#tooltip{position:absolute;pointer-events:none;z-index:20;max-width:300px;background:rgba(17,24,39,.96);color:#fff;
+  padding:10px 13px;border-radius:10px;font-size:12.5px;line-height:1.55;opacity:0;transition:opacity .12s;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);transform:translate(-50%,calc(-100% - 14px))}
+#tooltip.show{opacity:1}
+#tooltip b{display:block;color:#d8b9f3;margin-bottom:2px;font-size:12.5px}
+
+/* takeaway overlay */
+.stage-html{position:absolute;inset:0;overflow:auto;background:var(--card);display:none;padding:22px 24px 28px}
+.stage-html.show{display:block}
+
+/* instrument panel */
+.inst{flex-shrink:0;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,1fr);gap:8px;height:216px}
+.inst.tall{height:286px}
+.inst.one{grid-template-columns:1fr;height:auto}
+.icard{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:9px 12px;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.ihead{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ihead h3{font-size:12px;font-weight:600;color:var(--ink2)}
+.badge{display:inline-flex;align-items:center;gap:5px;background:var(--green-lt);color:var(--green);font-size:9.5px;font-weight:600;letter-spacing:.08em;padding:2px 8px;border-radius:4px;flex-shrink:0}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.chart{flex:1;min-height:0;width:100%;display:block}
+.crow{flex:1;min-height:0;display:flex;gap:8px}
+.crow .chart{flex:1;min-width:0;height:100%}
+.ctls{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;padding-right:2px}
+.ctls.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:8px;align-content:start}
+.ctls.g2 .seg-row{grid-column:1/-1}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;line-height:1.25}
+.ctl-h label{font-size:11.5px;color:var(--muted);font-weight:500}
+.ctl-h output{font-family:var(--mono);font-size:11.5px;color:var(--purple);font-weight:600;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--green),var(--purple-mid));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;border:2.5px solid var(--purple);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:2.5px solid var(--purple)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:transparent;padding:4px 10px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--purple);color:#fff}
+.seg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg-row .k{font-size:11.5px;color:var(--muted);min-width:64px}
+.btn{font-size:11.5px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--ink2);border-radius:8px;padding:5px 12px;cursor:pointer;transition:all .15s}
+.btn:hover{border-color:#d9c6ec;color:var(--purple);background:var(--purple-lt)}
+.btn.pri{background:var(--purple);border-color:var(--purple);color:#fff}
+.btn.pri:hover{background:var(--purple-dk)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stats.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 8px;min-width:0}
+.stat-k{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-v{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--purple);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-v small{font-size:10px;color:var(--muted);font-weight:500}
+.stat.pass{background:var(--green-lt);border-color:#cde9da}.stat.pass .stat-v{color:var(--green-dk)}
+.stat.fail{background:var(--coral-lt);border-color:#f6d3ca}.stat.fail .stat-v{color:var(--coral-dk)}
+.ticker{font-family:var(--sans);font-size:11.5px;line-height:1.7;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 9px;min-height:68px}
+.ticker div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker div em{font-style:normal;color:var(--label)}
+.phase-chips{display:flex;flex-wrap:wrap;gap:4px}
+.pc{font-size:11px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted);border-radius:999px;padding:3px 9px;cursor:pointer}
+.pc.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+.pc.done{color:var(--green-dk);border-color:#cde9da;background:var(--green-lt)}
+.note{font-size:10.5px;color:var(--label);line-height:1.45}
+
+/* ── Side panel ── */
+.side{background:var(--card);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.side-scroll{flex:1;overflow-y:auto;padding:18px 22px 16px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.chap{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);background:var(--green-lt);padding:2px 8px;border-radius:4px}
+.scount{font-family:var(--mono);font-size:10px;color:var(--label);letter-spacing:.08em}
+.s-title{font-size:20px;font-weight:700;line-height:1.28;color:var(--text);margin-bottom:8px;letter-spacing:-.005em}
+.s-lead{font-family:var(--sans);font-size:14px;line-height:1.7;color:var(--muted);margin-bottom:10px}
+.s-body{font-size:13px;line-height:1.72;color:#3b4456}
+.s-body ul{padding-left:1.05rem;margin:4px 0}
+.s-body li{margin-bottom:4px}
+.s-body li::marker{color:var(--purple-mid)}
+.s-body b{color:var(--text);font-weight:600}
+code,.s-body code{font-family:var(--mono);font-size:11.5px;background:var(--purple-lt);color:var(--purple-dk);padding:1px 5px;border-radius:4px;white-space:nowrap}
+.parts{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.part{font-size:11.5px;border:1px solid var(--border);background:var(--card);color:var(--ink2);border-radius:999px;padding:3px 10px;cursor:pointer;transition:all .14s}
+.part:hover,.part.on{border-color:#d9c6ec;background:var(--purple-lt);color:var(--purple-dk)}
+.co{display:flex;gap:10px;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:12.5px;line-height:1.62}
+.co svg{flex:none;width:18px;height:18px;margin-top:2px}
+.co .tag{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:2px;opacity:.85}
+.co.try{background:var(--purple-lt);color:var(--purple-dk)}
+.co.myth{background:var(--coral-lt);color:var(--coral-dk)}
+.co.key{background:var(--green-lt);color:var(--green-dk)}
+.co.warn{background:var(--amber-lt);color:var(--amber-dk)}
+.dd{margin-top:10px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--card)}
+.dd summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--text);user-select:none}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary .db{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:var(--purple);color:#fff;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.dd summary .dt{flex:1}
+.dd summary .chev{color:var(--label);font-size:10px;transition:transform .2s}
+.dd[open] summary{background:var(--purple-lt);border-bottom:1px solid var(--border)}
+.dd[open] summary .chev{transform:rotate(180deg)}
+.dd-in{padding:12px 14px;font-size:12.5px;line-height:1.75;color:#3b4456;background:var(--bg)}
+.dd-in p+p,.dd-in p+ul,.dd-in ul+p{margin-top:8px}
+.dd-in ul{padding-left:1.05rem}
+.dd-in b{color:var(--text)}
+.eq{font-family:var(--code);font-size:11.5px;line-height:1.7;background:#1F2433;color:#FFD580;border-radius:8px;padding:9px 12px;margin:8px 0;white-space:pre;overflow-x:auto}
+.dd-hl{border-left:3px solid var(--purple);background:var(--purple-lt);color:var(--purple-dk);border-radius:0 8px 8px 0;padding:8px 11px;margin-top:8px;font-size:12px;line-height:1.65}
+.side-foot{flex-shrink:0;border-top:1px solid var(--border);padding:10px 18px 12px;background:var(--card)}
+.prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:9px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--purple));transition:width .3s}
+.pills{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.pill{width:28px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-family:var(--mono);font-size:11px;font-weight:600;cursor:pointer;transition:all .13s}
+.pill:hover{border-color:#d9c6ec;color:var(--purple);background:var(--purple-lt)}
+.pill.on{background:var(--purple);border-color:var(--purple);color:#fff}
+.pill-gap{width:6px}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;padding:9px;font-size:13px;font-weight:700;border:none;border-radius:9px;background:var(--text);color:#fff;cursor:pointer;transition:background .15s}
+.nav button:hover:not(:disabled){background:var(--purple)}
+.nav button:disabled{background:var(--line);color:var(--label);cursor:not-allowed}
+.kbd{font-family:var(--mono);font-size:9.5px;color:var(--label);text-align:center;margin-top:6px;letter-spacing:.06em}
+
+/* takeaway */
+.tk-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px}
+.tk-hero h2{font-size:24px;font-weight:700;letter-spacing:-.01em}
+.tk-hero p{font-family:var(--serif);font-size:14px;color:var(--muted);margin-top:4px}
+.tk-btns{display:flex;gap:8px;flex-wrap:wrap}
+.tk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tk-sec{border:1px solid var(--border);border-radius:12px;padding:14px 16px;background:var(--card)}
+.tk-sec h4{font-size:11px;font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green);margin-bottom:10px}
+.pr-list{display:grid;gap:8px}
+.pr{display:flex;gap:10px;align-items:flex-start}
+.pr .n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--purple);color:#fff;font-family:var(--mono);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.pr b{display:block;font-size:13px}
+.pr span{font-size:12px;color:var(--muted);line-height:1.5}
+.tk-table{width:100%;border-collapse:collapse;font-size:12px}
+.tk-table th{background:var(--purple);color:#fff;font-weight:600;padding:6px 8px;text-align:left}
+.tk-table th:first-child{border-radius:6px 0 0 0}.tk-table th:last-child{border-radius:0 6px 0 0}
+.tk-table td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.tk-table td:nth-child(2){color:var(--purple-dk);font-family:var(--mono);font-size:11.5px}
+.tk-table td:nth-child(3){color:var(--muted);font-family:var(--mono);font-size:11.5px}
+.tk-table tr:nth-child(even) td{background:#FBF8FD}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.kv span:last-child{font-family:var(--mono);color:var(--text);font-weight:600;font-size:12px;text-align:right}
+.myths{display:grid;gap:7px}
+.myth-row{display:grid;grid-template-columns:1fr 18px 1.3fr;gap:6px;align-items:start;font-size:12px;line-height:1.5}
+.myth-row .x{color:var(--coral-dk);text-decoration:line-through;text-decoration-color:rgba(232,85,59,.5)}
+.myth-row .a{color:var(--label);text-align:center}
+.myth-row .o{color:var(--green-dk)}
+.lim-row{display:grid;grid-template-columns:1fr 18px 1fr;gap:6px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.lim-row .a{color:var(--label);text-align:center}
+.lim-row span:last-child{color:var(--purple-dk);font-weight:600}
+.tk-note{font-size:11px;color:var(--label);margin-top:8px}
+
+/* popup */
+.pop{display:none;position:fixed;inset:0;z-index:300;background:rgba(15,18,30,.78);align-items:center;justify-content:center;padding:28px}
+.pop.show{display:flex}
+.pop-box{position:relative;background:#fff;border-radius:14px;padding:14px;max-width:min(94vw,1100px);max-height:92vh;display:flex;flex-direction:column;gap:8px;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.pop-box img{max-width:100%;max-height:calc(92vh - 80px);object-fit:contain;border-radius:8px;display:block}
+.pop-cap{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+.pop-x{position:absolute;top:-13px;right:-13px;width:32px;height:32px;border-radius:50%;border:none;background:var(--text);color:#fff;font-size:15px;cursor:pointer}
+.pop-x:hover{background:var(--purple)}
+
+/* responsive */
+@media (max-width:1200px){:root{--side:380px}.inst{grid-template-columns:minmax(0,1.2fr) minmax(230px,1fr)}}
+@media (max-width:940px){
+  html,body{overflow:auto;height:auto}
+  .hdr{position:sticky}
+  .hdr-sub{display:none}
+  .hdr{padding:0 12px;gap:10px}
+  .hdr-div{display:none}
+  .hdr-logo{height:26px}
+  .hdr-title{white-space:normal;font-size:12.5px}
+  .lang-btn{padding:3px 9px}
+  .app{position:static;display:block}
+  .stage{padding:10px 16px}
+  .canvas-card{flex:none;height:min(78vw,560px);min-height:300px}
+  .inst,.inst.tall{grid-template-columns:1fr;height:auto}
+  .inst .icard{min-height:200px}
+  .inst .chart{flex:none;height:190px}
+  .inst .crow{flex:none;height:190px}
+  .inst .crow .chart{height:100%;flex:1 1 0;width:auto;min-width:0}
+  .side{border-left:none;border-top:1px solid var(--border)}
+  .side-scroll{overflow:visible;padding:16px}
+  .side-foot{position:sticky;bottom:0}
+  .tk-grid{grid-template-columns:1fr}
+  .recipe{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <a href="https://benedu-insight.github.io/" target="_blank" rel="noopener noreferrer" style="display:inline-flex">
+    <img class="hdr-logo" src="https://benedu-insight.github.io/logo_png/benedu_insight_logo_EN_horizontal.png" alt="Benedu Insight">
+  </a>
+  <div class="hdr-div"></div>
+  <div>
+    <div class="hdr-title" id="hTitle"></div>
+    <div class="hdr-sub" id="hSub"></div>
+  </div>
+  <div class="hdr-right">
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btnEN">EN</button>
+      <button class="lang-btn" id="btnKO">한국어</button>
+    </div>
+  </div>
+</header>
+
+<div class="app">
+  <section class="stage">
+    <div class="recipe" id="recipe"></div>
+    <div class="canvas-card" id="card">
+      <div class="cv-wrap" id="cvWrap">
+        <canvas id="cv"></canvas>
+        <div id="tooltip"></div>
+      </div>
+      <div class="sbar">
+        <div id="readouts" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        <span class="msg" id="msg"></span>
+        <span class="sbar-sp"></span>
+        <div class="legend" id="legend"></div>
+        <button class="lbl-btn" id="lblBtn"></button>
+      </div>
+      <div class="stage-html" id="stageHtml"></div>
+    </div>
+    <div class="inst" id="inst"></div>
+  </section>
+
+  <aside class="side">
+    <div class="side-scroll" id="sideScroll">
+      <div class="eyebrow"><span class="chap" id="chap"></span><span class="scount" id="scount"></span></div>
+      <h1 class="s-title" id="sTitle"></h1>
+      <p class="s-lead" id="sLead"></p>
+      <div class="s-body" id="sBody"></div>
+      <div id="sCo"></div>
+      <div id="sDd"></div>
+    </div>
+    <div class="side-foot">
+      <div class="prog"><i id="prog"></i></div>
+      <div class="pills" id="pills"></div>
+      <div class="nav"><button id="prevBtn"></button><button id="nextBtn"></button></div>
+      <div class="kbd" id="kbd"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="pop" id="pop">
+  <div class="pop-box">
+    <button class="pop-x" id="popX" aria-label="Close">✕</button>
+    <img id="popImg" src="" alt="">
+    <div class="pop-cap" id="popCap"></div>
+  </div>
+</div>
+
+<script>
+/* ==================================================================
+   Plasma Doping (PLAD) — VIISta PLAD-type pulsed-bias implant
+   Interactive Lesson v5 · Benedu Insight
+   B₂H₆ / He · 10 steps · EN / KO
+   Teaching model built from public descriptions of the Applied Materials
+   VIISta® PLAD (RF plasma in pulsed mode, pulsed DC wafer bias 0.1–10 kV,
+   closed-loop Faraday dosimetry). Antenna geometry, RF frequency and
+   chamber dimensions are NOT public — they are model assumptions here.
+   ================================================================== */
+const T = {
+en:{
+  title:'Plasma Doping (PLAD) — Pulsed-Bias Implant with B₂H₆',
+  sub:'Interactive Lesson v5 · VIISta PLAD-type model · Benedu Insight',
+  prev:'◀ Prev', next:'Next ▶', kbd:'← → keys to navigate', of:'of',
+  labels:'Labels', explore:'Explore parts',
+  chapters:['Hardware & Setup','Plasma & Sheath','Doping Process','Summary'],
+  recipeK:'Recipe',
+  recipe:['Load','Pump','Chuck · Cool','Gas · Stabilize','RF strike','Pulsed-bias implant','Dose endpoint','Dechuck','Unload','Condition'],
+  rd:{p:'P',T:'Platen',rf:'RF',bias:'Bias',gas:'Gas',off:'OFF',slow:'time slowed'},
+  tags:{try:'Try it',myth:'Common misconception',key:'Key point',warn:'Note'},
+  dd:'Deep dive',
+  parts:{
+    b2h6:['B₂H₆ — diborane (p-type dopant)','Toxic and pyrophoric, so it is delivered diluted. The plasma breaks it into B₂Hₓ⁺, BHₓ⁺, B⁺ and H⁺ ions plus BHₓ radicals that deposit a boron film. AsH₃, PH₃ or BF₃ are used the same way for other dopants.'],
+    he:['He — dilution gas','Light and inert: it keeps the discharge stable, sets the B₂H₆ fraction and, as He⁺, is implanted without doing harm (it diffuses out during anneal).'],
+    ph3:['PH₃ / AsH₃ — n-type dopants','Same hardware, different gas line. Shown idle in this B-doping recipe.'],
+    mfc:['Mass flow controllers','Set the dopant fraction. Dopant fraction and RF power decide which ions the plasma makes — the PLAD equivalent of choosing a beam on a beamline.'],
+    antenna:['RF antenna (ICP-type, model)','The only RF in the tool: it drives an inductive discharge through the window. Applied describes an RF plasma that runs in pulsed mode, formed while the wafer is biased. Coil shape and frequency are not public — this lesson assumes an ICP coil at 13.56 MHz.'],
+    window:['Dielectric window','Lets the RF field into the chamber while keeping the vacuum. The antenna sits outside, so it is never sputtered or coated.'],
+    match:['Matching network','Matches the changing plasma load to the 50 Ω generator. In pulsed mode it must re-match every pulse — a real RF-engineering problem in PLAD.'],
+    rfgen:['RF generator (13.56 MHz, model)','Sets plasma density and therefore ion flux. It does NOT set ion energy: that comes from the pulsed DC supply.'],
+    gap:['Plasma region (~100 mm, model)','The wafer is immersed in this plasma. During each bias pulse a thick, high-voltage sheath opens above the wafer.'],
+    wafer:['Wafer — the implant target','Sits on the platen, so every positive ion that crosses the sheath is implanted: no mass filter in between.'],
+    esc:['Electrostatic chuck (ESC)','Clamps the wafer and carries the bias pulse to it. Backside gas under it removes the implant heat.'],
+    platen:['Platen — pulsed DC cathode','Driven to −0.1 … −10 kV in short pulses. The pulse voltage sets the ion energy directly; there is no blocking capacitor and no self-bias.'],
+    iso:['High-voltage insulator','Isolates the kV platen from the grounded chamber.'],
+    fc:['Annular Faraday cups','Sit next to the wafer at wafer potential and collect a sample of the ion flux. A magnetic field returns secondary electrons, so the cup counts ions, not ions + electrons.'],
+    bias:['Pulsed DC bias supply','Delivers −V pulses (tens of µs, kHz repetition, variable duty factor). Voltage → energy, pulse width × rate → dose rate.'],
+    dose:['Dose controller','Integrates the Faraday current and stops pulsing at the dose setpoint — closed-loop dosimetry.'],
+    cool:['Backside cooling gas','Fills the gap under the wafer and carries away the beam power so the resist does not burn.'],
+    eschv:['ESC power supply','High-voltage DC that clamps the wafer; reversed or discharged to de-chuck it.'],
+    cm:['Capacitance manometer','Absolute pressure gauge for the throttle-valve loop.'],
+    pv:['Throttle valve','Holds the mTorr setpoint.'],
+    tmp:['Turbo-molecular pump','Removes H₂, He and unused B₂H₆ toward the scrubbed exhaust.'],
+    slit:['Slit valve','Wafer transfer door to the load lock.'],
+    wall:['Chamber wall & liner (grounded)','Sees only the plasma potential (tens of volts), so it is barely sputtered — but it does collect a boron film that must be kept in a stable condition.'],
+  },
+  sp:{B2H6:'B₂H₆',He:'He',PH3:'PH₃',BH3:'BH₃ (radical)',H:'H·',B2H5p:'B₂H₅⁺',BH2p:'BH₂⁺',Bp:'B⁺',H3p:'H₃⁺',Hep:'He⁺',e:'e⁻',Sis:'sputtered',B:'implanted B'},
+  I:{
+    hw:{title:'Typical numbers (public + model)',stats:[['Wafer bias','−0.1 … −10 kV'],['Bias type','pulsed DC'],['Plasma','RF, pulsed'],['Pressure','~5–50 mTorr*'],['Dose','10¹⁵–10¹⁶⁺ cm⁻²'],['Mass filter','none']]},
+    s1:{chart:'Mean free path vs pressure',p:'Pressure',x:'B₂H₆ in He',lam:'λ (gas)',sl:'sheath / λ',reg:'Sheath',free:'nearly collisionless',trans:'weakly collisional',coll:'collisional — wide ion angles',sh:'bias sheath',etch:'CCP etch 30 mTorr'},
+    s2:{chart:'Ion mass spectrum (m/q) — everything here gets implanted',rf:'RF power',x:'B₂H₆ in He',tick:'Recent events',bpi:'B atoms per ion',hs:'H⁺/H₂⁺/H₃⁺ share',heavy:'B₂Hₓ⁺ share',rx:{di:'dissociative ionization',d:'dissociation',ion:'ionization',h3:'ion–molecule',pen:'Penning'}},
+    s3:{chart:'Bias pulse V(t) and sheath s(t)',V:'Bias voltage',pw:'Pulse width',f:'Repetition rate',mode:'RF',pulsed:'Pulsed (sync)',cont:'Continuous',s0:'matrix sheath',sc:'Child sheath',duty:'Duty factor',dv:'Charge-up / pulse',dvn:'on 1 µm resist',tau:'expansion',vt:'V_wafer',st:'sheath s',pl:'plasma on',warn:'Charging risk — shorten the pulse or raise the repetition rate instead',ok:'Sheath reaches steady state early in each pulse'},
+    s4:{chart:'Energy per boron atom arriving at the wafer',V:'Bias voltage',p:'Pressure',rf:'RF power',tr:'Pulse rise / fall',mean:'Mean E (B)',full:'B at full eV',sl:'sheath / λ',zoom:'Bias sheath',cx:'charge exchange'},
+    s5:{chart:'Boron balance at the surface',V:'Bias voltage',x:'B₂H₆ in He',pw:'Pulse width',tgt:'Target dose',run:'Implanting…',done:'Target reached',sat:'Sputter-limited — the retained dose saturates below target',dep:'Deposition-dominated — boron piles up as a surface film',imp:'In Si (retained)',film:'Surface film',sput:'Sputtered',t:'Time',play:'Play',pause:'Pause',reset:'Reset',si:'Silicon',filmL:'deposited B film',rp:'R_p'},
+    s6:{chart:'Sidewall dose / top dose along the fin',mode:'Mode',plad:'PLAD',beam:'Beamline (±tilt)',p:'Pressure',V:'Bias voltage',ds:'Deposited share',gap:'Fin gap',tilt:'Beamline tilt',ratio:'Avg sidewall / top',bot:'At fin bottom',ang:'Ion angle σ',z:'depth along sidewall',shadow:'Shadowed below',none:'no shadow',ghost:'other mode',top:'top'},
+    s7:{chart:'Dose: measured vs true',dose:'Dose setpoint',V:'Bias voltage',supp:'Magnetic suppression',on:'On',off:'Off',g:'γ (secondaries / ion)',pi:'I_platen / I_ion',tr:'True dose at stop',err:'Dose error',t:'Implant time',restart:'Restart',meas:'measured (Faraday)',true:'true ion dose',ok:'Endpoint reached — dose within spec',bad:'Secondary electrons counted as ions — wafer is underdosed',run:'Implanting…',cup:'Faraday cup (zoom)',ion:'ion',sec:'secondary e⁻',mag:'B field'},
+    s8:{phases:['Bias & RF off','Cooling gas out','Dechuck','Wafer out','Condition (pre-coat)','Ready'],cond:'Chamber conditioning',on:'On',off:'Off',chart:'Wall film & dose drift',wall:'wall boron film',dev:'dose drift (%)',wafer:'wafer #',msg:['Dose endpoint — pulses stop, plasma off','Backside gas pumped out','ESC discharged — lift pins up','Wafer leaves through the slit valve','Dopant plasma lays a stable boron coat on the walls','Chamber ready for the next wafer'],skip:'No conditioning — the wall state drifts from wafer to wafer'},
+  },
+  steps:[
+  { ch:0, title:'Inside a PLAD Chamber (VIISta PLAD-type)',
+    lead:'No ion source, no analyzer magnet, no beamline. The <b>wafer sits inside the plasma</b>, and a <b>pulsed negative DC voltage</b> on the platen pulls ions straight out of it into the silicon.',
+    body:`<ul>
+<li><b>RF antenna + dielectric window</b> — makes the plasma; the only RF in the tool</li>
+<li><b>Platen + ESC</b> — the wafer is the cathode of a <b>pulsed DC</b> supply (−0.1 … −10 kV)</li>
+<li><b>Annular Faraday cups</b> beside the wafer — count ions for <b>closed-loop dose</b></li>
+<li>Gas: <code>B₂H₆</code> diluted in He (AsH₃, PH₃, BF₃ for other dopants)</li>
+<li><b>Turbo pump + throttle valve</b> — mTorr range</li></ul>`,
+    co:[['try','Hover over the drawing — or tap a part below — to see what it does.'],
+        ['key','An etcher puts RF on the wafer and lets a self-bias set the ion energy. PLAD uses RF only to make the plasma; the ion energy comes straight from the DC pulse voltage on the wafer.']],
+    dd:[{t:'Beamline vs. PLAD in one line each', b:`<div class="eq">Beamline : source → extract → analyzer magnet → accel/decel → scan → wafer
+PLAD     : plasma ─── sheath (mm–cm) ───→ wafer   (whole wafer at once)</div>
+<p>A beamline transports a selected ion species over metres, which limits the current at low energy (space charge). PLAD skips transport: ions only cross the sheath. That gives very high dose rates at sub-keV to a few keV — and gives up mass selection.</p>`},
+        {t:'What is public about the VIISta PLAD — and what this model assumes', b:`<p><b>Public</b> (Applied Materials product page, conference papers): pulsed DC wafer bias for energy, depth and dose control; variable duty factor; an RF plasma operated in pulsed mode, formed while the wafer is biased; closed-loop Faraday dosimetry; bias range reported as about 0.1–10 kV; applications in high-dose doping, sidewall (conformal) doping and material modification.</p>
+<p><b>Assumed here</b>: an ICP-type antenna at 13.56 MHz, a ~100 mm plasma gap, plasma density and pulse settings in typical published ranges.</p>
+<div class="dd-hl">This is a teaching model based on public information, not an official description of the tool.</div>`}] },
+
+  { ch:0, title:'Recipe Start — Pump, Gas, Stabilize',
+    lead:'The chamber is pumped to mTorr and filled with diluted diborane. Here a molecule flies <b>millimetres</b> between collisions — comparable to the kV sheath that will form over the wafer.',
+    body:`<ul>
+<li>B₂H₆ is toxic and pyrophoric → delivered <b>diluted</b> (He or H₂)</li>
+<li>Throttle valve holds the setpoint (here 8 mTorr, model)</li>
+<li>Mean free path λ ∝ 1/p: 5–10 mm at 5–10 mTorr</li>
+<li>At kV the wafer sheath is <b>1–5 cm</b> thick → several collisions inside it</li></ul>`,
+    co:[['try','Change the pressure: at a few mTorr the sheath is nearly collisionless; at 50–100 mTorr ions collide several times on the way down.'],
+        ['key','An etcher wants a collisionless sheath for straight ions. PLAD can use collisions: scattered ions reach fin sidewalls (step 7) — at the price of an energy spread (step 5).'],
+        ['warn','Display: B₂H₆ is drawn more often than its real share so that it stays visible.']],
+    dd:[{t:'Why not go to beamline vacuum?', b:`<p>A beamline end station runs near 10⁻⁶ Torr, where λ is many metres. PLAD needs gas to sustain a plasma above the wafer. Lower pressure sharpens the ion energy but lowers density and dose rate; higher pressure helps conformality but broadens energy and angle. Production recipes sit in between.</p>
+<div class="eq">λ ≈ kT / (√2 · p · σ)      σ ≈ 3×10⁻¹⁹ m² (He-rich mix, model)
+p = 15 mTorr → λ ≈ 5 mm      p = 100 mTorr → λ ≈ 0.7 mm</div>`}] },
+
+  { ch:1, title:'Ignition & Diborane Chemistry',
+    lead:'The RF antenna drives an inductive discharge in B₂H₆ / He. Electron impact creates a <b>mix of boron-hydride ions, hydrogen ions and He⁺</b> — and with no mass filter, every one of them will be implanted.',
+    body:`<ul>
+<li><code>e⁻ + B₂H₆ → B₂H₅⁺ + H + 2e⁻</code> — dissociative ionization</li>
+<li><code>e⁻ + B₂H₆ → 2 BH₃ + e⁻</code> — BHₓ radicals: they <b>deposit</b> a boron film</li>
+<li><code>e⁻ + BH₃ → BH₂⁺ + H + 2e⁻</code> — smaller ions at higher power</li>
+<li><code>e⁻ + He → He⁺ + 2e⁻</code> (24.6 eV) · <code>H₂⁺ + H₂ → H₃⁺ + H</code></li>
+<li>More RF power → more dissociation → more B⁺ / BH₂⁺, fewer B₂H₅⁺</li></ul>`,
+    co:[['try','Raise the RF power and watch the spectrum shift from B₂Hₓ⁺ to BHₓ⁺ and B⁺. Then raise B₂H₆ and watch He⁺ disappear.'],
+        ['key','The ion spectrum plays the role of the beamline analyzer setting — but it is chosen by chemistry and power, not selected by a magnet.']],
+    dd:[{t:'Why dilute in He (or H₂)?', b:`<p>Safety first: pure diborane is pyrophoric and decomposes. Dilution also controls the plasma: He keeps the discharge stable and its metastables (19.8 eV) ionize B₂H₆ by Penning collisions. He⁺ and H⁺ are light, chemically inert in silicon and diffuse out during anneal; a heavy diluent such as Ar would sputter and amorphize the surface.</p>`},
+        {t:'Why an inductive (ICP-type) source?', b:`<p>An inductive source reaches 10¹⁰–10¹¹ cm⁻³ while the plasma potential stays at tens of volts. The walls therefore see only low-energy ions and are hardly sputtered. The wafer is the only surface driven to kV — by a separate supply. Density (RF) and energy (DC pulse) are fully independent.</p>
+<div class="dd-hl">Model: dissociation d = 1 − exp(−P/1.5 kW); ion shares follow d and the B₂H₆ fraction. Trends only.</div>`}] },
+
+  { ch:1, title:'Pulsed DC Bias & Sheath Expansion',
+    lead:'Each pulse drives the platen to −V. Electrons are pushed away in nanoseconds, leaving an <b>ion matrix sheath</b>; it then grows into a Child-law sheath while ions fall through it into the wafer.',
+    body:`<ul>
+<li>Matrix sheath: <code>s₀ = √(2ε₀V / e n)</code> — the uncovered ions</li>
+<li>Child sheath: <code>s ≈ 0.47·λ_D·(2V/Tₑ)^¾</code> — about 8 mm at 1 kV, 4–5 cm at 10 kV</li>
+<li>At n ≈ 10¹⁰ cm⁻³ the sheath settles in well under a microsecond</li>
+<li>Pulses of tens of µs at kHz → <b>duty factor</b> sets the average dose rate</li>
+<li>Between pulses electrons return and <b>neutralize</b> the charge on insulating surfaces</li></ul>`,
+    co:[['try','Raise the voltage, then the pulse width. Watch the sheath and the charge-up per pulse on 1 µm of resist.'],
+        ['myth','“PLAD biases the wafer with RF like an etcher.” The wafer sees DC pulses; RF only makes the plasma. That is why ion energy follows the pulse voltage directly.']],
+    dd:[{t:'Why pulse at all?', b:`<p>A continuous kV bias would charge every insulating surface (resist, oxide) positive, arc, and overheat the wafer. Pulsing limits the charge collected per pulse and lets electrons neutralize it in between:</p>
+<div class="eq">ΔV ≈ J_ion · t_pulse / C       C = ε / d
+J ≈ 0.5 mA/cm², 30 µs, 1 µm resist (εᵣ ≈ 3)  →  ΔV ≈ 6 V
+same, 100 µs                                 →  ΔV ≈ 20 V</div>
+<p>The duty factor also sets the average power into the wafer, so it is balanced against throughput.</p>`},
+        {t:'Sheath numbers', b:`<div class="eq">λ_D ≈ 0.13 mm     (Tₑ ≈ 3 eV, n ≈ 10¹⁰ cm⁻³)
+V = 1 kV  : s₀ ≈ 3.3 mm   s_Child ≈ 8 mm
+V = 10 kV : s₀ ≈ 10 mm    s_Child ≈ 45 mm</div>
+<p>In pulsed-plasma mode the plasma is formed while the wafer is biased, and decays in the off-time. The afterglow still supplies the electrons that neutralize surface charge.</p>`}] },
+
+  { ch:1, title:'Energy per Boron Atom',
+    lead:'Ions fall through almost the full pulse voltage — yet boron atoms arrive with <b>several energies</b>: molecular ions share their energy by mass, ions arriving on the pulse edges get less, and collisions in the thick sheath add a low-energy tail.',
+    body:`<ul>
+<li>Per atom: <code>E_B = E_ion · 11 / M_ion</code></li>
+<li>B₂H₅⁺ → 0.41·eV per B, BH₂⁺ → 0.85·eV, B⁺ → 1.0·eV</li>
+<li>Pulse rise / fall: ions arriving during the edges see a partial voltage</li>
+<li>Charge exchange in the sheath: probability ≈ 1 − exp(−s/λ)</li>
+<li>Result: multiple peaks plus a tail → a broader, shallower profile than a beamline</li></ul>`,
+    co:[['try','Raise the pressure, then the rise time, then the RF power. Which knob moves boron to full energy?'],
+        ['key','Beamline: one energy (within a few eV). PLAD: a distribution — fine for high-dose shallow doping, not for Vt or halo implants.']],
+    dd:[{t:'Where the low-energy tail comes from', b:`<p>The potential in a Child sheath grows as φ(x) = V·(x/s)^{4/3} from the sheath edge. An ion created by charge exchange at depth x falls only through the rest:</p>
+<div class="eq">E = e·V · [1 − (x/s)^{4/3}]      x uniform in the sheath
+P(no collision) = exp(−s / λ_ion)</div>
+<p>Because the sheath at kV is centimetres thick, even 10–20 mTorr gives a sizeable collided fraction. Those ions also arrive at wider angles — the same physics helps sidewall doping in step 7.</p>
+<div class="dd-hl">Model: species from step 3; ramp fraction = t_rise / t_pulse; charge exchange with λ_ion ≈ 1.2·λ_gas.</div>`}] },
+
+  { ch:2, title:'Implant, Deposit, Sputter — Retained Dose',
+    lead:'At the surface three processes compete: <b>ions implant</b> boron, <b>radicals deposit</b> a boron film, and ion impact <b>sputters</b> the boron-rich top layer. The dose that stays in silicon is their balance.',
+    body:`<ul>
+<li>Implanted flux = ion flux × duty × B atoms per ion</li>
+<li>BHₓ radicals deposit boron; ion impact <b>knocks part of it in</b></li>
+<li>Sputtering removes boron from the top nanometres → the retained dose <b>saturates</b></li>
+<li>High B₂H₆, low bias → <b>deposition-dominated</b> (a film that a later clean removes)</li>
+<li>Higher bias → deeper R<sub>p</sub> → higher saturation dose</li></ul>`,
+    co:[['try','Set the target to 5×10¹⁶ cm⁻² at 0.5 kV: the dose saturates. Then raise B₂H₆ to 30 % and watch the film grow.'],
+        ['key','Retained dose ≠ ions counted. That is why PLAD doses are calibrated against SIMS and sheet resistance, not just integrated current.']],
+    dd:[{t:'Model equations', b:`<div class="eq">dD/dt = F_imp + k_in·F_dep − 5·Y_s·Γ·D / N_s
+F_imp = Γ · duty · (B per ion)
+N_s   = n_Si · 2R_p          (layer reached by sputtering)
+D_sat ≈ (F_imp + k_in·F_dep) · N_s / (5·Y_s·Γ)</div>
+<p>Y_s rises with energy, but R_p rises faster, so higher bias raises the saturation dose. Numbers are illustrative; the trends follow published PLAD behaviour.</p>`},
+        {t:'After the implant: film, resist and anneal', b:`<p>A deposited boron film is not in the silicon: it is removed by the post-implant clean, so it must not count toward dose. High-dose implants also harden the resist surface into a crust that needs a dedicated strip. Hydrogen from the hydride ions diffuses out during the activation anneal (spike or laser).</p>`}] },
+
+  { ch:2, title:'Conformal Doping of Fins',
+    lead:'A beamline must tilt to reach a fin sidewall — and neighbouring fins cast shadows. In PLAD, ions scattered in the collisional sheath plus deposited and knocked-in boron reach the sidewalls <b>without tilting the wafer</b>.',
+    body:`<ul>
+<li>Collisionless angle spread is tiny: σ ≈ √(Tₑ / 2E) ≈ 2° at 1 keV</li>
+<li>Sheath collisions add the wide-angle ions that hit sidewalls</li>
+<li>Shadowing: an ion at angle θ reaches only depth ≈ gap / tan θ</li>
+<li>Deposited boron covers sidewalls more evenly than ions do</li>
+<li>Sidewall / top dose is usually <b>below 1</b> and depends on pressure, bias and deposition</li></ul>`,
+    co:[['try','Compare PLAD with Beamline, then shrink the fin gap. Where does the beamline sidewall dose stop?'],
+        ['warn','Teaching model: Monte-Carlo ion angles plus a simple deposition term. Absolute ratios are illustrative.']],
+    dd:[{t:'Where conformal doping is needed', b:`<p>Three-dimensional devices — FinFET source/drain extensions, DRAM recessed-channel array transistors and other trench structures — need dopant on surfaces that do not face the beam. Patents on conformal plasma doping control the deposition-to-implant balance through pulse amplitude, pulse width and repetition rate.</p>
+<div class="eq">Beamline, tilt θ : sidewall/top ≈ tan θ / 2   down to depth gap / tan θ
+PLAD            : no tilt; ratio set by sheath collisions + deposition</div>`}] },
+
+  { ch:2, title:'Dosimetry — Counting Ions in a Plasma',
+    lead:'Platen current is no measure of dose: each kV ion knocks out <b>several secondary electrons</b>, which leave the wafer and look like extra positive current. PLAD counts ions in <b>magnetically suppressed Faraday cups</b> next to the wafer instead.',
+    body:`<ul>
+<li><code>I_platen = I_ion · (1 + γ)</code>, and γ rises with energy (several at kV)</li>
+<li>The cup sits at wafer potential and samples the same ion flux</li>
+<li>A magnetic field returns secondaries inside the cup → it counts <b>ions only</b></li>
+<li>The controller integrates the cup current and stops pulsing at the setpoint</li>
+<li>Calibration against SIMS / R<sub>s</sub> covers species mix and retained dose</li></ul>`,
+    co:[['try','Turn suppression off and restart: the controller stops early and the wafer is underdosed. Then raise the bias.'],
+        ['myth','“Dose = platen current × time.” At 5 kV that would overstate the ion current several times over.']],
+    dd:[{t:'Faraday cup design for a plasma', b:`<p>Published PLAD dosimetry uses an annular cup around the wafer with magnetic suppression. The field keeps secondary electrons from escaping and also prevents a hollow-cathode discharge from igniting inside the kV cup. Additional current sampling, for example on a shield ring, can be used as a cross-check.</p>
+<div class="eq">dose = (1/e·A_cup) ∫ I_cup dt      (counted per pulse)
+γ(E) ≈ 0.6 + 1.1·E[keV]^0.6     (model, mixed light ions on Si)</div>`}] },
+
+  { ch:2, title:'After the Implant — Dechuck, Unload, Condition',
+    lead:'Pulsing and RF stop at the dose endpoint. The wafer is released and the chamber is <b>conditioned</b>: the boron film on the walls changes what the plasma sees, so a stable wall coating keeps wafer-to-wafer dose repeatable.',
+    body:`<ul>
+<li>Bias and RF off → backside gas out → <b>dechuck</b> → wafer out</li>
+<li><b>Conditioning</b>: a dopant plasma lays down a reproducible wall coat</li>
+<li>Without it, walls exchange B and H with the plasma → <b>first-wafer effect</b> and drift</li>
+<li>Periodic cleans reset the wall when the film gets thick</li></ul>`,
+    co:[['try','Turn conditioning off and watch the dose drift from wafer to wafer.']],
+    dd:[{t:'Why the walls matter even when they are not sputtered', b:`<p>The walls sit at plasma potential, so ions hit them with tens of eV — below most sputter thresholds. They still matter chemically: a fresh wall adsorbs hydrogen and boron species, a coated wall releases them. Either way the radical and ion mix above the wafer shifts, and with it the retained dose.</p>
+<p>What follows the implant: resist strip, clean, and an activation anneal — spike or laser — that also drives out the hydrogen.</p>`}] },
+
+  { ch:3, title:'Key Takeaways', lead:'', body:'', co:[], dd:[] },
+  ],
+  tk:{
+    h:'PLAD on one page', p:'From the pulsed sheath to retained dose — and the misconceptions corrected along the way.',
+    btn1:'Open the CCP oxide etch lesson', btn2:'Open the ICP etch lesson',
+    sPr:'Design principles', sTab:'Beamline implant vs. PLAD vs. CCP oxide etch', sWin:'Process window · B₂H₆ PLAD', sMyth:'Misconceptions corrected', sLim:'Limitations → what solves them',
+    pr:[['Wafer in the plasma','No transport → high dose rate at low energy, whole wafer at once.'],
+        ['RF makes the plasma, DC sets the energy','ICP-type source for density; pulsed DC on the platen for ion energy.'],
+        ['Pulse to stay in control','Duty factor sets dose rate and heat; short pulses limit charging.'],
+        ['Every ion is implanted','Choose gas, dilution and power so that the by-products are harmless.'],
+        ['Retained dose is a balance','Implant + knock-in − sputtering; deposition is not dose.'],
+        ['Count ions, not electrons','Suppressed Faraday cups + SIMS / Rs calibration; condition the walls.']],
+    th:['Parameter','Beamline implant','PLAD','CCP oxide etch'],
+    rows:[['Where ions are made','remote ion source','plasma above the wafer','plasma above the wafer'],
+          ['What drives the wafer','grounded target','pulsed DC, −0.1 … −10 kV','RF self-bias'],
+          ['Mass selection','yes (magnet)','none','none'],
+          ['Ion energy spread','a few eV','broad (molecules, edges, collisions)','bimodal IEDF'],
+          ['Pressure at wafer','~10⁻⁶ Torr','mTorr range','10 – 100 mTorr'],
+          ['Dose rate ≤ 1 keV','low (space charge)','high (whole wafer)','—'],
+          ['Fin sidewalls','tilt + shadowing','no tilt, conformal-ish','—'],
+          ['Dose measurement','beam Faraday','suppressed Faraday + calibration','—'],
+          ['Typical use','Vt, halo, well, S/D','high-dose, contact, poly, sidewall','SiO₂ / SiN etch']],
+    win:[['Wafer bias','0.1 – 10 kV, pulsed DC'],['Pulse width','~10 – 100 µs*'],['Repetition','~1 – 10 kHz*'],['Pressure','~5 – 50 mTorr*'],['Gases','B₂H₆, AsH₃, PH₃, BF₃ + He / H₂'],['Dose','10¹⁵ – 10¹⁶⁺ cm⁻²'],['Plasma','RF, pulsed mode'],['Dosimetry','closed-loop Faraday']],
+    winNote:'Bias range as published for the VIISta PLAD; * illustrative model ranges — check against tool documentation.',
+    myths:[['PLAD biases the wafer with RF','RF makes the plasma; the wafer gets pulsed DC'],
+           ['Every boron atom arrives with e·V','Molecular ions, pulse edges and collisions spread the energy'],
+           ['No mass filter = no control','Species are set by gas, dilution and RF power'],
+           ['Platen current gives the dose','Secondary electrons (γ > 1) inflate it; use suppressed cups'],
+           ['Higher bias always gives more dose','Charging, heat and sputtering set limits'],
+           ['PLAD dopes sidewalls like the top','Sidewall / top is usually below 1']],
+    lim:[['Broad energy distribution','Lower pressure, fast pulse edges, more dissociation'],
+         ['Sputter saturation of dose','Higher energy, balance deposition and implant'],
+         ['Charging on resist / oxide','Short pulses, duty control, afterglow neutralization'],
+         ['Uncertain dose counting','Suppressed Faraday + SIMS / Rs calibration'],
+         ['Wall memory and drift','Conditioning + periodic clean'],
+         ['Boron film on the surface','Post-implant clean, deposition-aware recipe']],
+  },
+},
+
+ko:{
+  title:'Plasma Doping (PLAD) — B₂H₆ 펄스 Bias 주입',
+  sub:'Interactive Lesson v5 · VIISta PLAD 계열 모델 · Benedu Insight',
+  prev:'◀ 이전', next:'다음 ▶', kbd:'← → 키로 이동', of:'/',
+  labels:'라벨', explore:'부품 살펴보기',
+  chapters:['장비 & 준비','Plasma & Sheath','도핑 공정','정리'],
+  recipeK:'Recipe',
+  recipe:['Load','Pump','Chuck · Cool','Gas · Stabilize','RF Strike','Pulsed-Bias Implant','Dose Endpoint','Dechuck','Unload','Condition'],
+  rd:{p:'P',T:'Platen',rf:'RF',bias:'Bias',gas:'Gas',off:'OFF',slow:'시간 느리게'},
+  tags:{try:'직접 해보기',myth:'흔한 오해',key:'핵심',warn:'참고'},
+  dd:'심화학습',
+  parts:{
+    b2h6:['B₂H₆ — Diborane (p형 도펀트)','독성과 자연발화성이 있어 희석해서 공급합니다. Plasma에서 B₂Hₓ⁺, BHₓ⁺, B⁺, H⁺ 이온과, 붕소 막을 증착하는 BHₓ Radical로 분해됩니다. 다른 도펀트는 AsH₃, PH₃, BF₃를 같은 방식으로 씁니다.'],
+    he:['He — 희석 가스','가볍고 불활성입니다. 방전을 안정시키고 B₂H₆ 비율을 정하며, He⁺로 주입되어도 해가 없습니다(Anneal 때 빠져나감).'],
+    ph3:['PH₃ / AsH₃ — n형 도펀트','같은 하드웨어에 가스 라인만 다릅니다. 이 B 도핑 Recipe에서는 쉬고 있습니다.'],
+    mfc:['Mass Flow Controller','도펀트 비율을 정합니다. 도펀트 비율과 RF 파워가 Plasma가 만드는 이온 종을 결정합니다 — 빔라인에서 빔을 고르는 것에 해당합니다.'],
+    antenna:['RF 안테나 (ICP형, 모델)','장비에서 유일한 RF입니다. 창을 통해 유도 방전을 만듭니다. Applied는 웨이퍼에 Bias가 걸릴 때 형성되는 펄스 모드 RF Plasma라고 설명합니다. 코일 형상과 주파수는 비공개라, 이 강의는 13.56 MHz ICP 코일로 가정합니다.'],
+    window:['유전체 창','RF 전기장은 통과시키고 진공은 유지합니다. 안테나가 밖에 있어 Sputtering이나 증착을 받지 않습니다.'],
+    match:['Matching Network','변하는 Plasma 부하를 50 Ω Generator에 정합합니다. 펄스 모드에서는 펄스마다 다시 정합해야 합니다 — PLAD의 실제 RF 엔지니어링 과제입니다.'],
+    rfgen:['RF Generator (13.56 MHz, 모델)','Plasma 밀도, 즉 이온 Flux를 정합니다. 이온 에너지는 정하지 않습니다 — 그것은 펄스 DC 전원이 정합니다.'],
+    gap:['Plasma 영역 (~100 mm, 모델)','웨이퍼가 이 Plasma에 잠겨 있습니다. Bias 펄스마다 웨이퍼 위에 두꺼운 고전압 Sheath가 열립니다.'],
+    wafer:['웨이퍼 — 주입 대상','Platen 위에 있으므로 Sheath를 건너는 모든 양이온이 주입됩니다. 중간에 질량 필터가 없습니다.'],
+    esc:['정전 척 (ESC)','웨이퍼를 고정하고 Bias 펄스를 전달합니다. 아래의 후면 가스가 주입 열을 빼냅니다.'],
+    platen:['Platen — 펄스 DC 음극','짧은 펄스로 −0.1 … −10 kV까지 구동됩니다. 펄스 전압이 이온 에너지를 직접 정합니다. Blocking Capacitor도, Self-Bias도 없습니다.'],
+    iso:['고전압 절연체','kV Platen과 접지 Chamber를 분리합니다.'],
+    fc:['환형 Faraday Cup','웨이퍼 옆에서 웨이퍼와 같은 전위로 이온 Flux의 표본을 모읍니다. 자기장이 2차 전자를 되돌려, 이온 + 전자가 아닌 이온만 셉니다.'],
+    bias:['펄스 DC Bias 전원','−V 펄스(수십 µs, kHz 반복, 가변 Duty Factor)를 냅니다. 전압 → 에너지, 펄스 폭 × 반복률 → 도즈율.'],
+    dose:['Dose Controller','Faraday 전류를 적분해 설정 도즈에서 펄스를 멈춥니다 — Closed-loop Dosimetry.'],
+    cool:['후면 냉각 가스','웨이퍼 아래 틈을 채워 빔 파워를 빼내므로 Resist가 타지 않습니다.'],
+    eschv:['ESC 전원','웨이퍼를 고정하는 고전압 DC. 극성 반전·방전으로 De-chuck합니다.'],
+    cm:['Capacitance Manometer','Throttle Valve 제어용 절대 압력계.'],
+    pv:['Throttle Valve','mTorr 설정 압력을 유지합니다.'],
+    tmp:['Turbo-Molecular Pump','H₂, He, 미반응 B₂H₆를 Scrubber 쪽으로 배출합니다.'],
+    slit:['Slit Valve','Load Lock으로 이어지는 웨이퍼 출입구.'],
+    wall:['Chamber 벽 & Liner (접지)','Plasma 전위(수십 V)만 받아 거의 Sputter되지 않습니다. 하지만 붕소 막이 쌓이므로 안정된 상태로 관리해야 합니다.'],
+  },
+  sp:{B2H6:'B₂H₆',He:'He',PH3:'PH₃',BH3:'BH₃ (Radical)',H:'H·',B2H5p:'B₂H₅⁺',BH2p:'BH₂⁺',Bp:'B⁺',H3p:'H₃⁺',Hep:'He⁺',e:'e⁻',Sis:'Sputter 원자',B:'주입된 B'},
+  I:{
+    hw:{title:'대표 수치 (공개 + 모델)',stats:[['웨이퍼 Bias','−0.1 … −10 kV'],['Bias 방식','펄스 DC'],['Plasma','RF, 펄스'],['압력','~5–50 mTorr*'],['도즈','10¹⁵–10¹⁶⁺ cm⁻²'],['질량 필터','없음']]},
+    s1:{chart:'압력에 따른 평균 자유 행정',p:'압력',x:'He 중 B₂H₆',lam:'λ (가스)',sl:'Sheath / λ',reg:'Sheath',free:'거의 무충돌',trans:'약한 충돌성',coll:'충돌성 — 이온 각도 넓음',sh:'Bias Sheath',etch:'CCP 식각 30 mTorr'},
+    s2:{chart:'이온 질량 스펙트럼 (m/q) — 여기 있는 것은 모두 주입됨',rf:'RF 파워',x:'He 중 B₂H₆',tick:'최근 반응',bpi:'이온당 B 원자 수',hs:'H⁺/H₂⁺/H₃⁺ 비율',heavy:'B₂Hₓ⁺ 비율',rx:{di:'해리성 이온화',d:'해리',ion:'이온화',h3:'이온–분자 반응',pen:'Penning'}},
+    s3:{chart:'Bias 펄스 V(t)와 Sheath s(t)',V:'Bias 전압',pw:'펄스 폭',f:'반복률',mode:'RF',pulsed:'펄스 (동기)',cont:'연속',s0:'Matrix Sheath',sc:'Child Sheath',duty:'Duty Factor',dv:'펄스당 Charge-up',dvn:'Resist 1 µm 기준',tau:'확장 시간',vt:'V_wafer',st:'Sheath s',pl:'Plasma on',warn:'Charging 위험 — 펄스를 짧게 하고 반복률을 올리세요',ok:'Sheath가 각 펄스 초반에 정상상태에 도달'},
+    s4:{chart:'웨이퍼에 도달하는 붕소 원자당 에너지',V:'Bias 전압',p:'압력',rf:'RF 파워',tr:'펄스 상승 / 하강',mean:'평균 E (B)',full:'eV 전부 받은 B',sl:'Sheath / λ',zoom:'Bias Sheath',cx:'전하교환'},
+    s5:{chart:'표면의 붕소 수지',V:'Bias 전압',x:'He 중 B₂H₆',pw:'펄스 폭',tgt:'목표 도즈',run:'주입 중…',done:'목표 도달',sat:'Sputter 제한 — 잔류 도즈가 목표 아래에서 포화',dep:'증착 우세 — 붕소가 표면 막으로 쌓임',imp:'Si 내 (잔류)',film:'표면 막',sput:'Sputter 손실',t:'시간',play:'재생',pause:'일시정지',reset:'Reset',si:'실리콘',filmL:'증착된 B 막',rp:'R_p'},
+    s6:{chart:'Fin을 따라 본 측벽 도즈 / 상면 도즈',mode:'방식',plad:'PLAD',beam:'빔라인 (±Tilt)',p:'압력',V:'Bias 전압',ds:'증착 비율',gap:'Fin 간격',tilt:'빔라인 Tilt',ratio:'평균 측벽 / 상면',bot:'Fin 바닥',ang:'이온 각도 σ',z:'측벽 깊이',shadow:'그림자 시작',none:'그림자 없음',ghost:'다른 방식',top:'상면'},
+    s7:{chart:'도즈: 측정값 vs 실제값',dose:'도즈 설정',V:'Bias 전압',supp:'자기 억제',on:'On',off:'Off',g:'γ (이온당 2차 전자)',pi:'I_platen / I_ion',tr:'정지 시 실제 도즈',err:'도즈 오차',t:'주입 시간',restart:'다시 시작',meas:'측정값 (Faraday)',true:'실제 이온 도즈',ok:'Endpoint 도달 — 도즈 Spec 내',bad:'2차 전자를 이온으로 셈 — 웨이퍼가 도즈 부족',run:'주입 중…',cup:'Faraday Cup (확대)',ion:'이온',sec:'2차 e⁻',mag:'B 자기장'},
+    s8:{phases:['Bias & RF off','냉각 가스 배기','De-chuck','웨이퍼 반출','Conditioning (Pre-coat)','준비 완료'],cond:'Chamber Conditioning',on:'On',off:'Off',chart:'벽면 막 & 도즈 Drift',wall:'벽면 붕소 막',dev:'도즈 Drift (%)',wafer:'웨이퍼 #',msg:['도즈 Endpoint — 펄스 정지, Plasma off','후면 가스 배기','ESC 방전 — Lift Pin 상승','Slit Valve로 웨이퍼 반출','도펀트 Plasma가 벽에 안정된 붕소 막을 입힘','다음 웨이퍼 준비 완료'],skip:'Conditioning 없음 — 벽 상태가 웨이퍼마다 변함'},
+  },
+  steps:[
+  { ch:0, title:'PLAD Chamber 들여다보기 (VIISta PLAD 계열)',
+    lead:'이온 소스도, 분석 자석도, 빔라인도 없습니다. <b>웨이퍼가 Plasma 안에</b> 놓이고, Platen에 걸린 <b>음(−)의 펄스 DC 전압</b>이 Plasma에서 이온을 곧바로 실리콘으로 끌어당깁니다.',
+    body:`<ul>
+<li><b>RF 안테나 + 유전체 창</b> — Plasma 생성. 장비의 유일한 RF</li>
+<li><b>Platen + ESC</b> — 웨이퍼가 <b>펄스 DC</b> 전원(−0.1 … −10 kV)의 음극</li>
+<li>웨이퍼 옆 <b>환형 Faraday Cup</b> — 이온을 세어 <b>Closed-loop 도즈</b> 제어</li>
+<li>가스: He에 희석한 <code>B₂H₆</code> (다른 도펀트는 AsH₃, PH₃, BF₃)</li>
+<li><b>Turbo Pump + Throttle Valve</b> — mTorr 영역</li></ul>`,
+    co:[['try','그림에 마우스를 올리거나, 아래 부품 버튼을 눌러 역할을 확인하세요.'],
+        ['key','식각 장비는 웨이퍼에 RF를 걸고 Self-Bias가 이온 에너지를 정합니다. PLAD는 RF를 Plasma 생성에만 쓰고, 이온 에너지는 웨이퍼의 DC 펄스 전압이 직접 정합니다.']],
+    dd:[{t:'빔라인 vs. PLAD를 한 줄씩', b:`<div class="eq">빔라인 : Source → 추출 → 분석 자석 → 가속/감속 → Scan → 웨이퍼
+PLAD   : Plasma ─── Sheath (mm–cm) ───→ 웨이퍼   (웨이퍼 전면 동시)</div>
+<p>빔라인은 선택한 이온 종을 수 m 수송하므로 저에너지에서 전류가 제한됩니다(공간전하). PLAD는 수송을 건너뛰고 이온이 Sheath만 건넙니다. 그래서 sub-keV~수 keV에서 매우 높은 도즈율을 얻는 대신 질량 선택을 포기합니다.</p>`},
+        {t:'VIISta PLAD에 대해 공개된 것 — 그리고 이 모델의 가정', b:`<p><b>공개 정보</b>(Applied Materials 제품 페이지, 학회 논문): 에너지·깊이·도즈 제어를 위한 펄스 DC 웨이퍼 Bias, 가변 Duty Factor, 웨이퍼에 Bias가 걸릴 때 형성되는 펄스 모드 RF Plasma, Closed-loop Faraday Dosimetry, 약 0.1–10 kV로 보고된 Bias 범위, 고도즈 도핑·측벽(Conformal) 도핑·재료 개질 응용.</p>
+<p><b>이 강의의 가정</b>: 13.56 MHz ICP형 안테나, ~100 mm Plasma Gap, 공개된 일반 범위 안의 Plasma 밀도와 펄스 조건.</p>
+<div class="dd-hl">공개 정보를 바탕으로 만든 교육용 모델이며, 장비의 공식 설명이 아닙니다.</div>`}] },
+
+  { ch:0, title:'Recipe 시작 — Pump, Gas, Stabilize',
+    lead:'Chamber를 mTorr까지 배기하고 희석된 Diborane으로 채웁니다. 이 압력에서 분자는 충돌 사이에 <b>수 mm</b>를 날아갑니다 — 웨이퍼 위에 생길 kV Sheath와 비슷한 길이입니다.',
+    body:`<ul>
+<li>B₂H₆는 독성·자연발화성 → He나 H₂에 <b>희석</b>해 공급</li>
+<li>Throttle Valve가 설정 압력 유지 (여기서는 8 mTorr, 모델)</li>
+<li>평균 자유 행정 λ ∝ 1/p: 5–10 mTorr에서 5–10 mm</li>
+<li>kV에서 웨이퍼 Sheath는 <b>1–5 cm</b> → Sheath 안에서 여러 번 충돌</li></ul>`,
+    co:[['try','압력을 바꿔 보세요. 수 mTorr에서는 Sheath가 거의 무충돌이고, 50–100 mTorr에서는 이온이 내려가며 여러 번 충돌합니다.'],
+        ['key','식각은 이온을 곧게 보내려고 무충돌 Sheath를 원합니다. PLAD는 충돌을 이용할 수 있습니다: 산란된 이온이 Fin 측벽에 닿습니다(Step 7). 대가는 에너지 퍼짐입니다(Step 5).'],
+        ['warn','표시 비율: B₂H₆는 보이도록 실제 비율보다 자주 그렸습니다.']],
+    dd:[{t:'왜 빔라인 수준의 진공으로 가지 않을까?', b:`<p>빔라인 End Station은 10⁻⁶ Torr 근처라 λ가 수 m입니다. PLAD는 웨이퍼 위에 Plasma를 유지하려면 가스가 필요합니다. 압력을 낮추면 이온 에너지는 날카로워지지만 밀도와 도즈율이 떨어지고, 높이면 Conformality는 좋아지지만 에너지와 각도가 넓어집니다. 양산 Recipe는 그 사이에 있습니다.</p>
+<div class="eq">λ ≈ kT / (√2 · p · σ)      σ ≈ 3×10⁻¹⁹ m² (He 위주 혼합, 모델)
+p = 15 mTorr → λ ≈ 5 mm      p = 100 mTorr → λ ≈ 0.7 mm</div>`}] },
+
+  { ch:1, title:'점화 & Diborane 화학',
+    lead:'RF 안테나가 B₂H₆ / He에 유도 방전을 일으킵니다. 전자 충돌이 <b>수소화붕소 이온, 수소 이온, He⁺의 혼합</b>을 만들고 — 질량 필터가 없으므로 이 모두가 주입됩니다.',
+    body:`<ul>
+<li><code>e⁻ + B₂H₆ → B₂H₅⁺ + H + 2e⁻</code> — 해리성 이온화</li>
+<li><code>e⁻ + B₂H₆ → 2 BH₃ + e⁻</code> — BHₓ Radical: 붕소 막을 <b>증착</b></li>
+<li><code>e⁻ + BH₃ → BH₂⁺ + H + 2e⁻</code> — 파워가 높을수록 작은 이온</li>
+<li><code>e⁻ + He → He⁺ + 2e⁻</code> (24.6 eV) · <code>H₂⁺ + H₂ → H₃⁺ + H</code></li>
+<li>RF 파워 ↑ → 해리 ↑ → B⁺ / BH₂⁺ 증가, B₂H₅⁺ 감소</li></ul>`,
+    co:[['try','RF 파워를 올려 스펙트럼이 B₂Hₓ⁺에서 BHₓ⁺, B⁺로 옮겨 가는 것을 보세요. 이어서 B₂H₆를 올려 He⁺가 사라지는 것을 확인하세요.'],
+        ['key','이온 스펙트럼이 빔라인의 분석 자석 설정 역할을 합니다 — 단, 자석으로 고르는 것이 아니라 화학과 파워로 정합니다.']],
+    dd:[{t:'왜 He(또는 H₂)로 희석할까?', b:`<p>우선 안전 때문입니다: 순수 Diborane은 자연발화성이고 분해됩니다. 희석은 Plasma도 조절합니다: He는 방전을 안정시키고, He 준안정 상태(19.8 eV)가 Penning 충돌로 B₂H₆를 이온화합니다. He⁺와 H⁺는 가볍고 실리콘 안에서 화학적으로 비활성이며 Anneal 때 빠져나갑니다. Ar 같은 무거운 희석 가스는 표면을 Sputter하고 비정질화합니다.</p>`},
+        {t:'왜 유도형(ICP형) 소스일까?', b:`<p>유도형 소스는 Plasma 전위를 수십 V로 유지하면서 10¹⁰–10¹¹ cm⁻³에 도달합니다. 그래서 벽은 저에너지 이온만 받아 거의 Sputter되지 않습니다. kV로 구동되는 표면은 별도 전원이 거는 웨이퍼뿐입니다. 밀도(RF)와 에너지(DC 펄스)가 완전히 분리됩니다.</p>
+<div class="dd-hl">모델: 해리도 d = 1 − exp(−P/1.5 kW); 이온 비율은 d와 B₂H₆ 비율을 따름. 경향만 나타냅니다.</div>`}] },
+
+  { ch:1, title:'펄스 DC Bias & Sheath 확장',
+    lead:'펄스마다 Platen이 −V로 내려갑니다. 전자는 수 ns 안에 밀려나고 <b>이온 Matrix Sheath</b>가 남습니다. 이 Sheath가 Child 법칙 Sheath로 자라는 동안 이온은 그 안을 떨어져 웨이퍼로 들어갑니다.',
+    body:`<ul>
+<li>Matrix Sheath: <code>s₀ = √(2ε₀V / e n)</code> — 드러난 이온층</li>
+<li>Child Sheath: <code>s ≈ 0.47·λ_D·(2V/Tₑ)^¾</code> — 1 kV에서 약 8 mm, 10 kV에서 4–5 cm</li>
+<li>n ≈ 10¹⁰ cm⁻³에서 Sheath는 1 µs보다 훨씬 빨리 안정</li>
+<li>수십 µs 펄스를 kHz로 반복 → <b>Duty Factor</b>가 평균 도즈율 결정</li>
+<li>펄스 사이에 전자가 돌아와 절연 표면의 전하를 <b>중화</b></li></ul>`,
+    co:[['try','전압을 올리고, 이어서 펄스 폭을 늘려 보세요. Sheath와 Resist 1 µm 기준 펄스당 Charge-up을 확인하세요.'],
+        ['myth','“PLAD는 식각 장비처럼 웨이퍼에 RF Bias를 건다.” 웨이퍼는 DC 펄스를 받고, RF는 Plasma만 만듭니다. 그래서 이온 에너지가 펄스 전압을 그대로 따라갑니다.']],
+    dd:[{t:'왜 굳이 펄스로 걸까?', b:`<p>kV Bias를 연속으로 걸면 Resist·산화막 같은 모든 절연 표면이 양(+)으로 Charging되고, Arc가 생기고, 웨이퍼가 과열됩니다. 펄스는 한 번에 모이는 전하를 제한하고, 그 사이에 전자가 중화하게 합니다:</p>
+<div class="eq">ΔV ≈ J_ion · t_pulse / C       C = ε / d
+J ≈ 0.5 mA/cm², 30 µs, Resist 1 µm (εᵣ ≈ 3)  →  ΔV ≈ 6 V
+같은 조건, 100 µs                              →  ΔV ≈ 20 V</div>
+<p>Duty Factor는 웨이퍼에 들어가는 평균 파워도 정하므로 처리량과 균형을 맞춥니다.</p>`},
+        {t:'Sheath 수치', b:`<div class="eq">λ_D ≈ 0.13 mm     (Tₑ ≈ 3 eV, n ≈ 10¹⁰ cm⁻³)
+V = 1 kV  : s₀ ≈ 3.3 mm   s_Child ≈ 8 mm
+V = 10 kV : s₀ ≈ 10 mm    s_Child ≈ 45 mm</div>
+<p>펄스 Plasma 모드에서는 웨이퍼에 Bias가 걸릴 때 Plasma가 형성되고, Off 시간에 감쇠합니다. 그래도 Afterglow가 표면 전하를 중화할 전자를 공급합니다.</p>`}] },
+
+  { ch:1, title:'붕소 원자당 에너지',
+    lead:'이온은 펄스 전압을 거의 다 받으며 떨어지지만, 붕소 원자는 <b>여러 에너지</b>로 도달합니다. 분자 이온은 질량 비율로 에너지를 나누고, 펄스 경계에 도착한 이온은 덜 받으며, 두꺼운 Sheath 안의 충돌이 저에너지 꼬리를 더합니다.',
+    body:`<ul>
+<li>원자당: <code>E_B = E_ion · 11 / M_ion</code></li>
+<li>B₂H₅⁺ → B당 0.41·eV, BH₂⁺ → 0.85·eV, B⁺ → 1.0·eV</li>
+<li>펄스 상승 / 하강: 경계 구간에 도착한 이온은 일부 전압만 받음</li>
+<li>Sheath 내 전하교환: 확률 ≈ 1 − exp(−s/λ)</li>
+<li>결과: 여러 봉우리 + 꼬리 → 빔라인보다 넓고 얕은 Profile</li></ul>`,
+    co:[['try','압력을 올리고, 이어서 상승 시간, 그다음 RF 파워를 바꿔 보세요. 어느 Knob이 붕소를 최대 에너지 쪽으로 옮길까요?'],
+        ['key','빔라인: 에너지 하나(수 eV 이내). PLAD: 분포 — 고도즈 얕은 도핑에는 괜찮지만 Vt, Halo 주입에는 맞지 않습니다.']],
+    dd:[{t:'저에너지 꼬리는 어디서 오는가', b:`<p>Child Sheath 안의 전위는 Sheath 경계에서부터 φ(x) = V·(x/s)^{4/3}로 커집니다. 깊이 x에서 전하교환으로 생긴 이온은 남은 전위만 받습니다:</p>
+<div class="eq">E = e·V · [1 − (x/s)^{4/3}]      x는 Sheath 안에서 균일
+P(무충돌) = exp(−s / λ_ion)</div>
+<p>kV Sheath는 cm 두께라 10–20 mTorr에서도 충돌한 이온 비율이 상당합니다. 이 이온들은 넓은 각도로도 도착합니다 — 같은 물리가 Step 7의 측벽 도핑을 돕습니다.</p>
+<div class="dd-hl">모델: 이온 종은 Step 3 사용; 경계 구간 비율 = t_rise / t_pulse; λ_ion ≈ 1.2·λ_gas의 전하교환.</div>`}] },
+
+  { ch:2, title:'주입, 증착, Sputter — 잔류 도즈',
+    lead:'표면에서는 세 과정이 경쟁합니다: <b>이온이 붕소를 주입</b>하고, <b>Radical이 붕소 막을 증착</b>하며, 이온 충격이 붕소가 많은 표층을 <b>Sputter</b>합니다. 실리콘에 남는 도즈는 이들의 균형입니다.',
+    body:`<ul>
+<li>주입 Flux = 이온 Flux × Duty × 이온당 B 원자 수</li>
+<li>BHₓ Radical이 붕소를 증착; 이온 충격이 그 일부를 <b>Knock-in</b></li>
+<li>Sputter가 표층 수 nm에서 붕소를 제거 → 잔류 도즈가 <b>포화</b></li>
+<li>B₂H₆ 높음, Bias 낮음 → <b>증착 우세</b> (나중에 세정으로 제거되는 막)</li>
+<li>Bias ↑ → R<sub>p</sub> ↑ → 포화 도즈 ↑</li></ul>`,
+    co:[['try','0.5 kV에서 목표를 5×10¹⁶ cm⁻²로 두면 도즈가 포화합니다. 이어서 B₂H₆를 30 %로 올려 막이 자라는 것을 보세요.'],
+        ['key','잔류 도즈 ≠ 센 이온 수. 그래서 PLAD 도즈는 전류 적분만이 아니라 SIMS와 면저항으로 보정합니다.']],
+    dd:[{t:'모델 식', b:`<div class="eq">dD/dt = F_imp + k_in·F_dep − 5·Y_s·Γ·D / N_s
+F_imp = Γ · duty · (이온당 B)
+N_s   = n_Si · 2R_p          (Sputter가 닿는 층)
+D_sat ≈ (F_imp + k_in·F_dep) · N_s / (5·Y_s·Γ)</div>
+<p>Y_s도 에너지에 따라 커지지만 R_p가 더 빨리 커져, Bias가 높을수록 포화 도즈가 올라갑니다. 수치는 예시이며, 경향은 발표된 PLAD 거동을 따릅니다.</p>`},
+        {t:'주입 후: 막, Resist, Anneal', b:`<p>증착된 붕소 막은 실리콘 안에 있지 않습니다. 주입 후 세정에서 제거되므로 도즈로 쳐서는 안 됩니다. 고도즈 주입은 Resist 표면을 단단한 Crust로 만들어 별도 Strip이 필요합니다. 수소화물 이온에서 온 수소는 활성화 Anneal(Spike 또는 Laser) 동안 빠져나갑니다.</p>`}] },
+
+  { ch:2, title:'Fin의 Conformal 도핑',
+    lead:'빔라인은 Fin 측벽에 닿으려면 기울여야 하고, 이웃 Fin이 그림자를 만듭니다. PLAD에서는 충돌성 Sheath에서 산란된 이온과, 증착 후 Knock-in된 붕소가 <b>웨이퍼를 기울이지 않고도</b> 측벽에 닿습니다.',
+    body:`<ul>
+<li>무충돌 각도 퍼짐은 아주 작음: σ ≈ √(Tₑ / 2E) ≈ 1 keV에서 2°</li>
+<li>Sheath 충돌이 측벽에 닿는 넓은 각도 이온을 만듦</li>
+<li>그림자: 각도 θ인 이온은 깊이 ≈ 간격 / tan θ까지만 닿음</li>
+<li>증착된 붕소는 이온보다 측벽을 고르게 덮음</li>
+<li>측벽 / 상면 도즈는 보통 <b>1보다 작고</b>, 압력·Bias·증착에 따라 달라짐</li></ul>`,
+    co:[['try','PLAD와 빔라인을 비교한 뒤 Fin 간격을 줄여 보세요. 빔라인의 측벽 도즈는 어디서 끊길까요?'],
+        ['warn','교육용 모델: Monte-Carlo 이온 각도 + 단순 증착 항. 절대 비율은 예시입니다.']],
+    dd:[{t:'Conformal 도핑이 필요한 곳', b:`<p>3차원 소자 — FinFET의 S/D Extension, DRAM의 Recessed-Channel Array Transistor 같은 Trench 구조 — 는 빔을 향하지 않는 면에도 도펀트가 필요합니다. Conformal Plasma 도핑 특허들은 펄스 진폭, 펄스 폭, 반복률로 증착과 주입의 균형을 조절합니다.</p>
+<div class="eq">빔라인, Tilt θ : 측벽/상면 ≈ tan θ / 2   깊이 간격 / tan θ 까지
+PLAD          : Tilt 없음; 비율은 Sheath 충돌 + 증착이 결정</div>`}] },
+
+  { ch:2, title:'Dosimetry — Plasma 속에서 이온 세기',
+    lead:'Platen 전류는 도즈의 척도가 아닙니다: kV 이온 하나가 <b>2차 전자 여러 개</b>를 튀어나오게 하고, 이 전자들이 웨이퍼를 떠나며 양(+)의 전류처럼 보입니다. 그래서 PLAD는 웨이퍼 옆 <b>자기 억제형 Faraday Cup</b>으로 이온을 셉니다.',
+    body:`<ul>
+<li><code>I_platen = I_ion · (1 + γ)</code>, γ는 에너지와 함께 커짐 (kV에서 여러 개)</li>
+<li>Cup은 웨이퍼 전위에 있어 같은 이온 Flux를 표본 채취</li>
+<li>자기장이 2차 전자를 Cup 안으로 되돌림 → <b>이온만</b> 셈</li>
+<li>Controller가 Cup 전류를 적분해 설정값에서 펄스 정지</li>
+<li>SIMS / R<sub>s</sub> 보정이 이온 종 혼합과 잔류 도즈를 반영</li></ul>`,
+    co:[['try','자기 억제를 끄고 다시 시작해 보세요: Controller가 일찍 멈춰 웨이퍼 도즈가 부족해집니다. 이어서 Bias를 올려 보세요.'],
+        ['myth','“도즈 = Platen 전류 × 시간.” 5 kV에서는 이온 전류를 몇 배나 과대평가합니다.']],
+    dd:[{t:'Plasma용 Faraday Cup 설계', b:`<p>발표된 PLAD Dosimetry는 웨이퍼 둘레의 환형 Cup에 자기 억제를 씁니다. 자기장은 2차 전자의 탈출을 막고, kV Cup 안에서 Hollow-Cathode 방전이 점화되는 것도 막습니다. Shield Ring 등에서의 추가 전류 샘플링을 교차 확인에 쓰기도 합니다.</p>
+<div class="eq">dose = (1/e·A_cup) ∫ I_cup dt      (펄스마다 계수)
+γ(E) ≈ 0.6 + 1.1·E[keV]^0.6     (모델, Si 위 가벼운 혼합 이온)</div>`}] },
+
+  { ch:2, title:'주입 후 — De-chuck, 반출, Conditioning',
+    lead:'도즈 Endpoint에서 펄스와 RF가 멈춥니다. 웨이퍼를 풀어 반출하고 Chamber를 <b>Conditioning</b>합니다. 벽의 붕소 막이 Plasma 조건을 바꾸므로, 안정된 벽 코팅이 웨이퍼 간 도즈 재현성을 지킵니다.',
+    body:`<ul>
+<li>Bias·RF off → 후면 가스 배기 → <b>De-chuck</b> → 웨이퍼 반출</li>
+<li><b>Conditioning</b>: 도펀트 Plasma로 재현 가능한 벽 코팅을 입힘</li>
+<li>없으면 벽이 Plasma와 B·H를 주고받음 → <b>First-wafer Effect</b>와 Drift</li>
+<li>막이 두꺼워지면 주기적 세정으로 벽을 초기화</li></ul>`,
+    co:[['try','Conditioning을 끄고 웨이퍼마다 도즈가 Drift하는 것을 확인하세요.']],
+    dd:[{t:'Sputter되지 않아도 벽이 중요한 이유', b:`<p>벽은 Plasma 전위에 있어 이온이 수십 eV로만 부딪힙니다 — 대부분의 Sputter 문턱보다 낮습니다. 그래도 화학적으로는 중요합니다: 새 벽은 수소와 붕소 종을 흡착하고, 코팅된 벽은 그것을 내놓습니다. 어느 쪽이든 웨이퍼 위의 Radical·이온 혼합이 바뀌고, 잔류 도즈도 따라 바뀝니다.</p>
+<p>주입 다음 공정: Resist Strip, 세정, 그리고 수소도 함께 빼내는 활성화 Anneal(Spike 또는 Laser).</p>`}] },
+
+  { ch:3, title:'핵심 정리', lead:'', body:'', co:[], dd:[] },
+  ],
+  tk:{
+    h:'한 페이지로 보는 PLAD', p:'펄스 Sheath에서 잔류 도즈까지 — 그리고 강의 중 바로잡은 오해들.',
+    btn1:'CCP 산화막 식각 강의 열기', btn2:'ICP 식각 강의 열기',
+    sPr:'설계 원리', sTab:'빔라인 주입 vs. PLAD vs. CCP 산화막 식각', sWin:'공정 Window · B₂H₆ PLAD', sMyth:'바로잡은 오해', sLim:'한계 → 해결 방법',
+    pr:[['웨이퍼가 Plasma 안에','수송이 없음 → 저에너지에서 높은 도즈율, 웨이퍼 전면 동시.'],
+        ['RF는 Plasma, DC는 에너지','밀도는 ICP형 소스, 이온 에너지는 Platen의 펄스 DC.'],
+        ['펄스로 제어','Duty Factor가 도즈율과 열을 정하고, 짧은 펄스가 Charging을 제한.'],
+        ['모든 이온이 주입됨','부산물이 무해하도록 가스·희석·파워를 선택.'],
+        ['잔류 도즈는 균형','주입 + Knock-in − Sputter; 증착은 도즈가 아님.'],
+        ['전자가 아니라 이온을 셈','자기 억제 Faraday + SIMS / Rs 보정; 벽 Conditioning.']],
+    th:['파라미터','빔라인 주입','PLAD','CCP 산화막 식각'],
+    rows:[['이온 생성 위치','원격 이온 소스','웨이퍼 위 Plasma','웨이퍼 위 Plasma'],
+          ['웨이퍼 구동','접지 타깃','펄스 DC, −0.1 … −10 kV','RF Self-Bias'],
+          ['질량 선택','있음 (자석)','없음','없음'],
+          ['이온 에너지 퍼짐','수 eV','넓음 (분자·경계·충돌)','쌍봉 IEDF'],
+          ['웨이퍼 쪽 압력','~10⁻⁶ Torr','mTorr 영역','10 – 100 mTorr'],
+          ['≤ 1 keV 도즈율','낮음 (공간전하)','높음 (웨이퍼 전면)','—'],
+          ['Fin 측벽','Tilt + 그림자','Tilt 없이 준-Conformal','—'],
+          ['도즈 측정','빔 Faraday','자기 억제 Faraday + 보정','—'],
+          ['대표 용도','Vt, Halo, Well, S/D','고도즈, Contact, Poly, 측벽','SiO₂ / SiN 식각']],
+    win:[['웨이퍼 Bias','0.1 – 10 kV, 펄스 DC'],['펄스 폭','~10 – 100 µs*'],['반복률','~1 – 10 kHz*'],['압력','~5 – 50 mTorr*'],['가스','B₂H₆, AsH₃, PH₃, BF₃ + He / H₂'],['도즈','10¹⁵ – 10¹⁶⁺ cm⁻²'],['Plasma','RF, 펄스 모드'],['Dosimetry','Closed-loop Faraday']],
+    winNote:'Bias 범위는 VIISta PLAD에 대해 발표된 값; * 는 예시 모델 범위 — 반드시 장비 문서로 확인하세요.',
+    myths:[['PLAD는 웨이퍼에 RF Bias를 건다','RF는 Plasma 생성, 웨이퍼는 펄스 DC'],
+           ['모든 붕소가 e·V를 받는다','분자 이온·펄스 경계·충돌이 에너지를 퍼뜨림'],
+           ['질량 필터가 없으면 제어 불가','가스·희석·RF 파워로 이온 종을 정함'],
+           ['Platen 전류가 곧 도즈','2차 전자(γ > 1)가 부풀림; 자기 억제 Cup 사용'],
+           ['Bias를 올리면 도즈가 항상 증가','Charging·열·Sputter가 한계를 정함'],
+           ['PLAD는 측벽도 상면처럼 도핑','측벽 / 상면은 보통 1보다 작음']],
+    lim:[['넓은 에너지 분포','낮은 압력, 빠른 펄스 경계, 높은 해리'],
+         ['도즈의 Sputter 포화','높은 에너지, 증착·주입 균형'],
+         ['Resist / 산화막 Charging','짧은 펄스, Duty 제어, Afterglow 중화'],
+         ['불확실한 도즈 계수','자기 억제 Faraday + SIMS / Rs 보정'],
+         ['벽 Memory와 Drift','Conditioning + 주기적 세정'],
+         ['표면 붕소 막','주입 후 세정, 증착을 고려한 Recipe']],
+  },
+}};
+</script>
+
+<script>
+'use strict';
+/* ============================== ENGINE ============================== */
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, rnd=Math.random;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+let lang='en';
+const L=()=>T[lang];
+const IL=k=>T[lang].I[k];
+
+/* ---------- canvas & logical frame (960×600, letterboxed) ---------- */
+const cv=$('cv'), ctx=cv.getContext('2d'), wrap=$('cvWrap');
+const LW=960, LH=600;
+let DPR=1, RS=1, OX=0, OY=0;
+function resize(){
+  const w=wrap.clientWidth, h=wrap.clientHeight; if(!w||!h) return;
+  DPR=window.devicePixelRatio||1;
+  cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR);
+  RS=Math.min(w/LW,h/LH); OX=(w-LW*RS)/2; OY=(h-LH*RS)/2;
+}
+new ResizeObserver(resize).observe(wrap); resize();
+function beginFrame(){
+  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.setTransform(RS*DPR,0,0,RS*DPR,OX*DPR,OY*DPR);
+}
+
+const FONT='"Google Sans","Noto Sans KR",system-ui,sans-serif', MONO=FONT;   // Latin & digits: Google Sans; Hangul falls back to Noto Sans KR
+const C={purple:'#7030A0',purpleLt:'#F0E8F8',purpleMid:'#9B59D0',green:'#0F8C50',greenLt:'#E6F4ED',coral:'#E8553B',amber:'#D99A00',
+  ink:'#1A202C',ink2:'#334155',muted:'#64748B',label:'#94A3B8',border:'#E2E8F0',line:'#EEF2F6',blue:'#3A7AD6'};
+
+/* ---------- drawing helpers (shared with the PE-CVD lesson) ---------- */
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function pl(pts,col,w,dash,off){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';if(dash){ctx.setLineDash(dash);ctx.lineDashOffset=off||0;}ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();ctx.restore();}
+function pipe(pts,flow,col){pl(pts,'#C7CED9',3.4);pl(pts,'#FFFFFF',1.4);if(flow)pl(pts,col||'rgba(112,48,160,.7)',1.7,[4,8],-time*30);}
+function txt(s,x,y,o={}){ctx.save();ctx.font=`${o.w||400} ${o.sz||11}px ${o.mono?MONO:FONT}`;ctx.fillStyle=o.c||C.muted;ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'middle';ctx.fillText(s,x,y);ctx.restore();}
+function arrow(x0,y0,x1,y1,col,w=1.2){ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();const a=Math.atan2(y1-y0,x1-x0),h=6;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-h*Math.cos(a-.42),y1-h*Math.sin(a-.42));ctx.lineTo(x1-h*Math.cos(a+.42),y1-h*Math.sin(a+.42));ctx.closePath();ctx.fill();ctx.restore();}
+function gnd(x,y){ctx.save();ctx.strokeStyle='#475569';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+6);ctx.moveTo(x-9,y+6);ctx.lineTo(x+9,y+6);ctx.moveTo(x-6,y+10);ctx.lineTo(x+6,y+10);ctx.moveTo(x-3,y+14);ctx.lineTo(x+3,y+14);ctx.stroke();ctx.restore();}
+function chemText(f,x,y,sz,col,align){
+  ctx.save();ctx.fillStyle=col;ctx.textBaseline='middle';ctx.textAlign='left';
+  const segs=[];
+  for(let i=0;i<f.length;i++){const ch=f[i];
+    if(/[0-9]/.test(ch)) segs.push(['s',ch]);
+    else if((ch==='+'||ch==='-')&&i===f.length-1) segs.push(['u',ch==='-'?'−':'+']);
+    else if(segs.length&&segs[segs.length-1][0]==='b') segs[segs.length-1][1]+=ch; else segs.push(['b',ch]);}
+  const fb=`600 ${sz}px ${FONT}`, fs=`600 ${Math.round(sz*.72)}px ${FONT}`;
+  let w=0; for(const s of segs){ctx.font=s[0]==='b'?fb:fs;w+=ctx.measureText(s[1]).width;}
+  let cx=align==='left'?x:align==='right'?x-w:x-w/2;
+  for(const s of segs){ctx.font=s[0]==='b'?fb:fs;const oy=s[0]==='s'?sz*.28:s[0]==='u'?-sz*.32:0;ctx.fillText(s[1],cx,y+oy);cx+=ctx.measureText(s[1]).width;}
+  ctx.restore(); return w;
+}
+const fmtP=p=>p<0.1?`${(p*1000).toFixed(0)} mTorr`:`${p.toFixed(2)} Torr`;
+
+function genBox(x,y,w,h,title,sub,on,freq,col){
+  ctx.fillStyle='#fff';ctx.strokeStyle=on?col:'#C5CDD8';ctx.lineWidth=1.3;rr(x,y,w,h,8);ctx.fill();ctx.stroke();
+  ctx.save();rr(x,y,w,h,8);ctx.clip();ctx.fillStyle=on?col:'#CBD2DC';ctx.fillRect(x,y,w,4);ctx.restore();
+  txt(title,x+w/2,y+15,{sz:11,w:700,a:'center',c:C.ink2});txt(sub,x+w/2,y+28,{sz:8.5,mono:true,a:'center',c:on?col:C.label});
+  if(freq!=null){ctx.save();ctx.strokeStyle=on?col:'#D5DAE2';ctx.lineWidth=1.4;ctx.beginPath();const sx=x+10,sw=w-20,sy=y+44;
+    for(let i=0;i<=sw;i++){const yy=sy+5*(on?Math.sin(i/sw*TAU*freq-time*6):0);i?ctx.lineTo(sx+i,yy):ctx.moveTo(sx+i,yy);}ctx.stroke();ctx.restore();}
+}
+
+function drawPlasma(st,I){
+  if(I<=.01) return;
+  const yT=YT+st.sT, yB=YB-st.sB;
+  ctx.save();ctx.beginPath();ctx.rect(X0,YT,X1-X0,YB-YT);ctx.clip();
+  const hg=ctx.createLinearGradient(X0,0,X1,0);
+  hg.addColorStop(0,'rgba(186,160,240,0)');hg.addColorStop(.07,`rgba(190,166,242,${.55*I})`);hg.addColorStop(.93,`rgba(190,166,242,${.55*I})`);hg.addColorStop(1,'rgba(186,160,240,0)');
+  ctx.fillStyle=hg;ctx.fillRect(X0,yT,X1-X0,yB-yT);
+  const cy=(yT+yB)/2, rg=ctx.createRadialGradient(XC,cy,4,XC,cy,(X1-X0)*.5);
+  rg.addColorStop(0,`rgba(255,255,255,${.7*I})`);rg.addColorStop(.6,`rgba(240,234,255,${.32*I})`);rg.addColorStop(1,'rgba(240,234,255,0)');
+  ctx.fillStyle=rg;ctx.fillRect(X0,yT,X1-X0,yB-yT);
+  const band=(y,dir,a)=>{if(a<.03)return;const h=10,g=ctx.createLinearGradient(0,y,0,y+dir*h);g.addColorStop(0,`rgba(160,110,250,${.45*a})`);g.addColorStop(1,'rgba(160,110,250,0)');ctx.fillStyle=g;ctx.fillRect(X0,dir>0?y:y-h,X1-X0,h);};
+  band(yT,1,st.expT*I); band(yB,-1,st.expB*I);
+  const sheath=(y,s,dir)=>{const g=ctx.createLinearGradient(0,y,0,y+dir*s);g.addColorStop(0,`rgba(30,27,75,${.15*I})`);g.addColorStop(1,`rgba(30,27,75,${.03*I})`);ctx.fillStyle=g;ctx.fillRect(X0,dir>0?y:y-s,X1-X0,s);
+    pl([[X0,y+dir*s],[X1,y+dir*s]],`rgba(112,48,160,${.3*I})`,1,[3,4]);};
+  sheath(YT,st.sT,1); sheath(YB,st.sB,-1);
+  ctx.restore();
+}
+
+/* ---------- particles & effects ---------- */
+function spawn(s,x,y,vx=0,vy=0){const p={s,x,y,vx,vy,age:0};parts.push(p);return p;}
+function bulkPt(m=10){return{x:X0+m+rnd()*(X1-X0-2*m),y:YT+45+rnd()*(YB-YT-90)};}
+function placeBulk(p){const q=bulkPt();p.x=q.x;p.y=q.y;p.vx=0;p.vy=0;p.age=0;}
+function lang_(p,f,kick,drag){p.vx+=(rnd()-.5)*kick*f;p.vy+=(rnd()-.5)*kick*f;const d=Math.pow(drag,f);p.vx*=d;p.vy*=d;}
+function boxR(p,x0,x1,y0,y1){if(p.x<x0){p.x=x0;p.vx=Math.abs(p.vx);}if(p.x>x1){p.x=x1;p.vx=-Math.abs(p.vx);}if(p.y<y0){p.y=y0;p.vy=Math.abs(p.vy);}if(p.y>y1){p.y=y1;p.vy=-Math.abs(p.vy);}}
+function cap(p,m){const s=Math.hypot(p.vx,p.vy);if(s>m){p.vx*=m/s;p.vy*=m/s;}}
+function moveE(p,st,f){
+  lang_(p,f,2.4,.9);cap(p,5);p.x+=p.vx*f;p.y+=p.vy*f;
+  if(p.x<X0+3){p.x=X0+3;p.vx=Math.abs(p.vx);}if(p.x>X1-3){p.x=X1-3;p.vx=-Math.abs(p.vx);}
+  const yT=YT+st.sT, yB=YB-st.sB;
+  if(p.y<yT){if(st.sT<7&&rnd()<.3)return'T';p.y=yT+1+rnd()*3;p.vy=Math.abs(p.vy);}
+  if(p.y>yB){if(st.sB<7&&rnd()<.3)return'B';p.y=yB-1-rnd()*3;p.vy=-Math.abs(p.vy);}
+  return null;
+}
+function moveIon(p,st,f){
+  const yTm=YT+st.sTm, yBm=YB-st.sBm;
+  if(p.y>yTm&&p.y<yBm){lang_(p,f,.12,.96);p.vy+=(p.y<(yTm+yBm)/2?-1:1)*.004*f;}
+  else{const top=p.y<=yTm,V=top?st.Vt:st.Vb,s=Math.max(top?st.sTm:st.sBm,5);p.vy+=(top?-1:1)*.22*V/s*f;p.vx*=.98;}
+  cap(p,10);p.x+=p.vx*f;p.y+=p.vy*f;
+  if(p.x<X0+3){p.x=X0+3;p.vx=Math.abs(p.vx);}if(p.x>X1-3){p.x=X1-3;p.vx=-Math.abs(p.vx);}
+  if(p.y<=YT+1)return'T'; if(p.y>=YB-1)return'B'; return null;
+}
+function moveRF(f,st,onE,onI){
+  for(const p of parts){const c=SP[p.s].cat;
+    if(c==='e'){const r=moveE(p,st,f);if(r){onE&&onE(p,r);placeBulk(p);}}
+    else if(c==='i'){const r=moveIon(p,st,f);if(r){onI&&onI(p,r);placeBulk(p);}}}
+}
+function count(s){let n=0;for(const p of parts)if(p.s===s)n++;return n;}
+function trim(s,n){const c=count(s);if(c>n){const i=parts.findIndex(p=>p.s===s);if(i>=0)parts.splice(i,1);}}
+function drawPowder(p){ctx.save();ctx.fillStyle='#E2E8F0';ctx.strokeStyle='#94A3B8';ctx.lineWidth=.8;const r=p.r||2.5;
+  [[0,0],[r*.7,-r*.4],[-r*.6,r*.3],[r*.2,r*.7]].forEach(([dx,dy],i)=>{if(i>Math.min(3,Math.floor(r/1.5)))return;ctx.beginPath();ctx.arc(p.x+dx,p.y+dy,r*.75,0,TAU);ctx.fill();ctx.stroke();});ctx.restore();}
+function drawParts(list){
+  list=list||parts;
+  for(const p of list){const s=SP[p.s];
+    if(s.cat==='p'){drawPowder(p);continue;}
+    if(p.a!=null)ctx.globalAlpha=clamp(p.a,0,1);
+    if(s.cat==='e'){ctx.fillStyle='rgba(224,161,0,.22)';ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,TAU);ctx.fill();}
+    ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(p.x,p.y,s.r,0,TAU);ctx.fill();
+    if(s.cat==='i'){ctx.strokeStyle='rgba(232,85,59,.35)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,s.r+2.3,0,TAU);ctx.stroke();}
+    else if(s.cat==='ni'){ctx.strokeStyle='rgba(15,118,110,.4)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(p.x,p.y,s.r+2.3,0,TAU);ctx.stroke();}
+    else if(s.cat==='r'){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.7,s.r*.36),0,TAU);ctx.fill();}
+    ctx.globalAlpha=1;
+    if(S.labels&&s.f&&s.cat!=='e')chemText(s.f,p.x,p.y-8.5,8.5,s.c,'center');
+  }
+}
+function addFlash(x,y,rgb,life=.4,r=12,label){fx.push({t:'f',x,y,rgb,life,max:life,r,label});}
+function addRing(x,y,rgb,life=.45,r=10,label){fx.push({t:'r',x,y,rgb,life,max:life,r,label});}
+function stepFx(dt){for(const f of fx)f.life-=dt;fx=fx.filter(f=>f.life>0);}
+function drawFx(){
+  for(const f of fx){const a=f.life/f.max;
+    if(f.t==='f'){const r=f.r*(1.25-a*.45),g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,r);g.addColorStop(0,`rgba(${f.rgb},${.85*a})`);g.addColorStop(1,`rgba(${f.rgb},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,r,0,TAU);ctx.fill();}
+    else{ctx.strokeStyle=`rgba(${f.rgb},${a})`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1.3-a),0,TAU);ctx.stroke();}
+    if(f.label)txt(f.label,f.x,f.y-13-(1-a)*10,{sz:9.5,mono:true,w:600,c:`rgba(${f.rgb},${Math.min(1,a*1.7)})`,a:'center'});
+  }
+}
+
+/* ---------- hotspot helpers ---------- */
+const partById=id=>PARTS.find(p=>p.id===id);
+function highlightPart(id){const p=partById(id);if(!p)return;ctx.save();ctx.strokeStyle=C.purple;ctx.lineWidth=2;ctx.setLineDash([5,4]);
+  for(const [x,y,w,h] of p.r){rr(x-3,y-3,w+6,h+6,6);ctx.stroke();}ctx.restore();}
+function showTip(id,sx,sy){const t=$('tooltip');if(!id){t.classList.remove('show');return;}const [n,d]=L().parts[id];t.innerHTML=`<b>${n}</b>${d}`;t.style.left=sx+'px';t.style.top=sy+'px';t.classList.add('show');}
+function partAt(x,y){for(const p of PARTS)for(const [rx,ry,rw,rh] of p.r)if(x>=rx&&x<=rx+rw&&y>=ry&&y<=ry+rh)return p.id;return null;}
+
+/* ---------- chart helpers ---------- */
+function chartCtx(id){const c=$(id);if(!c)return null;const r=c.getBoundingClientRect();if(r.width<8||r.height<8)return null;
+  const d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return{g,W:r.width,H:r.height};}
+function gt(g,s,x,y,o={}){g.font=`${o.w||400} ${o.sz||10}px ${o.mono?MONO:FONT}`;g.fillStyle=o.c||C.muted;g.textAlign=o.a||'left';g.textBaseline=o.b||'middle';g.fillText(s,x,y);}
+function gl(g,pts,col,w,dash){g.save();g.strokeStyle=col;g.lineWidth=w||1;if(dash)g.setLineDash(dash);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.restore();}
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function wl2rgb(w){let r=0,g=0,b=0;
+  if(w<380)return[123,92,214];
+  if(w<440){r=-(w-440)/60;b=1;}else if(w<490){g=(w-440)/50;b=1;}else if(w<510){g=1;b=-(w-510)/20;}else if(w<580){r=(w-510)/70;g=1;}else if(w<645){r=1;g=-(w-645)/65;}else{r=1;}
+  let f=1;if(w>700)f=Math.max(.35,.3+.7*(780-w)/80);else if(w<420)f=.3+.7*(w-380)/40;
+  return[Math.round(255*Math.pow(r*f,.8)),Math.round(255*Math.pow(g*f,.8)),Math.round(255*Math.pow(b*f,.8))];}
+
+/* ---------- control widgets ---------- */
+const rng=(id,label,min,max,step,val)=>`<div class="ctl"><div class="ctl-h"><label for="${id}">${label}</label><output id="${id}_o"></output></div><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
+const seg=(id,opts,val)=>`<div class="seg" id="${id}">${opts.map(([v,l])=>`<button data-v="${v}" class="${v===val?'on':''}">${l}</button>`).join('')}</div>`;
+const statH=(id,k,cls='')=>`<div class="stat ${cls}" id="${id}_w"><div class="stat-k">${k}</div><div class="stat-v" id="${id}">—</div></div>`;
+function bindRange(id,get,set,fmt,on){const r=$(id);if(!r)return;const o=$(id+'_o');const upd=()=>{set(+r.value);if(o)o.innerHTML=fmt();on&&on();};r.addEventListener('input',upd);r.value=get();if(o)o.innerHTML=fmt();}
+function bindSeg(id,cb){const el=$(id);if(!el)return;el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v);}));}
+function setStat(id,html,cls){const e=$(id);if(e&&e.innerHTML!==html)e.innerHTML=html;if(cls!==undefined){const w=$(id+'_w');if(w)w.className='stat '+cls;}}
+const card=(badge,title,inner,extra='')=>`<div class="icard" ${extra}><div class="ihead"><span class="badge"><span class="badge-dot"></span>${badge}</span><h3>${title}</h3></div>${inner}</div>`;
+
+/* ---------- geometry (logical px) — PLAD chamber ---------- */
+const X0=284, X1=696, YT=128, YB=400, XC=490, GAPMM=100, PXMM=(YB-YT)/GAPMM;   // window → wafer ≈ 100 mm (model)
+const WAF={x:350,w:280};
+const FCX=[[290,322],[658,690]];                                                  // annular Faraday cups (left / right section)
+
+/* ---------- species ---------- */
+const SP={
+  B2H6:{c:'#D97706',r:2.9,cat:'n',f:'B2H6'}, He:{c:'#A0AEC0',r:2.2,cat:'n',f:'He'}, PH3:{c:'#0EA5B7',r:2.6,cat:'n',f:'PH3'},
+  BH3:{c:'#3A7AD6',r:2.6,cat:'r',f:'BH3'},   H:{c:'#8DB92E',r:2.1,cat:'r',f:'H·'},
+  B2H5p:{c:'#E8553B',r:3.4,cat:'i',f:'B2H5+'}, BH2p:{c:'#F07B3F',r:3.0,cat:'i',f:'BH2+'}, Bp:{c:'#B4361E',r:2.8,cat:'i',f:'B+'},
+  H3p:{c:'#F2A541',r:2.3,cat:'i',f:'H3+'},   Hep:{c:'#FB923C',r:2.5,cat:'i',f:'He+'},
+  e:{c:'#E0A100',r:1.8,cat:'e',f:'e-'},      Sis:{c:'#8A94A6',r:2.2,cat:'b',f:'Si'}, B:{c:'#2563EB',r:1.6,cat:'f',f:''},
+};
+const ION={B2H5p:{m:27,nB:2},BH2p:{m:13,nB:1},Bp:{m:11,nB:1},H3p:{m:3,nB:0},Hep:{m:4,nB:0}};
+
+/* ---------- shared state ---------- */
+const S={labels:false,p:8,x:10,rf:1500,V:2,pw:30,f:5,rfMode:'pulsed',tr:2,tgt:1e16,mode:'plad',ds:30,gap:30,tilt:10,dose:1e16,supp:true,cond:true,paused:false};
+let cur=0, time=0, phase=0, pp=0, parts=[], fx=[], frameN=0;
+let hoverPart=null, pinPart=null;
+const PA=1.6;                         // animated seconds per bias-pulse period
+
+/* ---------- physics (model) ---------- */
+const EPS0=8.854e-12, QE=1.602e-19, AMU=1.6605e-27, TE=3;
+const ne=()=>1e10*Math.pow(S.rf/1000,.9);                                     // cm⁻³
+const lamD=n=>7434*Math.sqrt(TE/(n*1e6))*1000;                                 // mm
+const sMat=(V,n)=>Math.sqrt(2*EPS0*V*1000/(QE*n*1e6))*1000;                    // mm, V in kV
+const sChild=(V,n)=>0.4714*lamD(n)*Math.pow(2*V*1000/TE,.75);                  // mm
+const lamGas=p=>1/(1.414*(p*0.133322/(1.380649e-23*300))*3e-19)*1000;          // mm, p in mTorr
+const lamIon=p=>lamGas(p)*1.2;
+const duty=()=>clamp(S.pw*S.f*1e-3,0,.6);
+function ionMix(){const x=S.x/100,d=1-Math.exp(-S.rf/1500);
+  const w={B2H5p:x*(1-d),BH2p:x*d*.8,Bp:x*d*d*.3,H3p:x*(.3+.9*d)+.02,Hep:(1-x)*.3};
+  let t=0;for(const k in w)t+=w[k];for(const k in w)w[k]/=t;return w;}
+function pickIon(){const w=ionMix();let u=rnd();for(const k in w){if((u-=w[k])<0)return k;}return 'Hep';}
+function mEff(){const w=ionMix();let m=0;for(const k in w)m+=w[k]*ION[k].m;return m;}
+function bPerIon(){const w=ionMix();let b=0;for(const k in w)b+=w[k]*ION[k].nB;return b;}
+const vBohm=()=>Math.sqrt(TE*QE/(mEff()*AMU))*100;                              // cm/s
+const gIon=()=>.61*ne()*vBohm()*1.5;                                            // ions cm⁻² s⁻¹ while pulsed (×1.5 sheath-expansion bonus)
+const fmtE=v=>{const e=Math.floor(Math.log10(v)),m=v/Math.pow(10,e);const sup='⁰¹²³⁴⁵⁶⁷⁸⁹';return `${m.toFixed(1)}×10${String(e).split('').map(c=>sup[+c]).join('')}`;};
+const fmtV=v=>v<1?`${(v*1000).toFixed(0)} V`:`${v.toFixed(1)} kV`;
+const slowF=()=>{const r=PA*S.f*1000;const e=Math.floor(Math.log10(r));return `≈ ${(r/Math.pow(10,e)).toFixed(0)}×10${'⁰¹²³⁴⁵⁶⁷⁸⁹'[e]||e}×`;};
+
+/* ---------- pulse state (animated) ---------- */
+function dutyVis(){return Math.max(duty(),.22);}
+function pulseState(force){
+  const n=ne(), sc=Math.min(sChild(S.V,n)*PXMM,(YB-YT)*.62), s0=Math.min(sMat(S.V,n)*PXMM,sc), sf=Math.max(3,5*lamD(n)*PXMM);
+  const cont=force==='on', dv=cont?1:dutyVis(), on=cont||pp<dv;
+  let sB,I,Vf;
+  if(on){const u=cont?1:pp/dv;sB=s0+(sc-s0)*(1-Math.exp(-u/.1));Vf=1-Math.exp(-u/.03);}
+  else{const u=(pp-dv)/(1-dv);sB=sf+(sc-sf)*Math.exp(-u/.05);Vf=0;}
+  if(S.rfMode==='cont'||cont)I=1;
+  else if(on){I=Math.min(1,.35+pp/dv*5);}else{I=Math.exp(-(pp-dv)/(1-dv)/.18);}
+  return {on,sB,sc,s0,sf,I,Vf,sT:3,sTm:3,expT:0,expB:0};
+}
+
+/* ---------- hardware drawing ---------- */
+const GROWS=[{id:'b2h6',y:40,f:'B2H6',c:'#D97706'},{id:'he',y:120,f:'He',c:'#94A3B8'},{id:'ph3',y:200,f:'PH3',c:'#0EA5B7',alt:true}];
+function drawGasPanelP(o){
+  txt('GAS PANEL',24,22,{sz:9,mono:true,c:C.label});
+  for(const r of GROWS){
+    const y=r.y, py=y+30;
+    const g=ctx.createLinearGradient(26,0,52,0);g.addColorStop(0,'#DCE2EA');g.addColorStop(.5,'#FFFFFF');g.addColorStop(1,'#C5CDD8');
+    ctx.fillStyle=g;ctx.strokeStyle='#B4BCC8';ctx.lineWidth=1;rr(26,y+4,26,40,9);ctx.fill();ctx.stroke();
+    ctx.fillStyle=r.c;ctx.fillRect(26,y+14,26,5);ctx.fillStyle='#94A3B8';ctx.fillRect(35,y-1,8,6);
+    chemText(r.f,62,y+12,13.5,r.alt?C.label:C.ink,'left');
+    if(r.alt)txt('n-type',62,y+28,{sz:8.5,c:C.label});
+    const fl=!!o.gas&&!r.alt&&(!o.only||o.only===r.id);
+    pipe([[52,py],[181,py]],fl);
+    ctx.fillStyle='#fff';ctx.strokeStyle='#C5CDD8';ctx.lineWidth=1.2;rr(181,py-13,30,26,5);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#64748B';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(189,py-6);ctx.lineTo(203,py+6);ctx.lineTo(203,py-6);ctx.lineTo(189,py+6);ctx.closePath();ctx.stroke();
+    txt('MFC',196,py+21,{sz:8.5,mono:true,a:'center',c:C.label});
+    if(fl)txt((r.id==='b2h6'?S.x:100-S.x)+' sccm',196,py-20,{sz:8.5,mono:true,a:'center',c:C.purple,w:600});
+  }
+  const fl=!!o.gas;
+  pipe([[211,70],[240,70]],fl&&o.only!=='he');pipe([[211,150],[240,150]],fl);pipe([[211,230],[226,230]],false);
+  pipe([[240,70],[240,176],[262,176]],fl);
+  ctx.fillStyle='#94A3B8';[[240,70],[240,150]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,3,0,TAU);ctx.fill();});
+}
+function pulseGlyph(x,y,w,h,col,mark){
+  ctx.save();ctx.strokeStyle=col;ctx.lineWidth=1.4;ctx.beginPath();const n=4,pw=w/n,d=Math.min(.45,Math.max(duty(),.12));
+  ctx.moveTo(x,y);for(let i=0;i<n;i++){const a=x+i*pw;ctx.lineTo(a+pw*.2,y);ctx.lineTo(a+pw*.2,y+h);ctx.lineTo(a+pw*(.2+d),y+h);ctx.lineTo(a+pw*(.2+d),y);ctx.lineTo(a+pw,y);}ctx.stroke();
+  if(mark!=null){ctx.fillStyle=C.coral;ctx.beginPath();ctx.arc(x+pw*(.2+mark*1),y+(pp<dutyVis()?h:0),2.6,0,TAU);ctx.fill();}
+  ctx.restore();}
+function drawBottomP(o){
+  const bc=o.bias?C.coral:'#AEB7C4';
+  ctx.fillStyle='#B4BCC8';ctx.fillRect(480,500,20,26);
+  pl([[490,526],[490,546],[560,546]],bc,1.8);
+  ctx.fillStyle='#fff';ctx.strokeStyle=o.bias?C.coral:'#C5CDD8';ctx.lineWidth=1.3;rr(560,522,170,50,8);ctx.fill();ctx.stroke();
+  ctx.save();rr(560,522,170,50,8);ctx.clip();ctx.fillStyle=o.bias?C.coral:'#CBD2DC';ctx.fillRect(560,522,170,4);ctx.restore();
+  txt('Pulsed DC bias',645,538,{sz:11,w:700,a:'center',c:C.ink2});
+  txt(`−${S.V.toFixed(1)} kV · ${S.pw} µs · ${S.f} kHz`,645,551,{sz:8.5,mono:true,a:'center',c:o.bias?C.coral:C.label});
+  pulseGlyph(578,557,134,9,o.bias?C.coral:'#D5DAE2',o.bias?.0:null);
+  // dose controller + Faraday sense lines
+  ctx.fillStyle='#fff';ctx.strokeStyle=o.fcOn?C.green:'#C5CDD8';rr(748,522,150,50,8);ctx.fill();ctx.stroke();
+  txt('Dose controller',823,540,{sz:10.5,w:700,a:'center',c:C.ink2});txt('∫ I_Faraday dt → stop',823,556,{sz:8.5,mono:true,a:'center',c:o.fcOn?C.green:C.label});
+  const sc=o.fcOn?'rgba(15,140,80,.7)':'#C5CDD8';
+  pl([[306,421],[306,508],[674,508]],sc,1.2,[3,3]);pl([[674,421],[674,508],[823,508],[823,522]],sc,1.2,[3,3]);
+  arrow(748,560,733,560,o.fcOn?C.green:'#C5CDD8',1.3);
+  // backside gas + ESC
+  ctx.fillStyle='#fff';ctx.strokeStyle=o.cool?'#7FB3E3':'#C5CDD8';ctx.lineWidth=1.3;rr(150,520,70,28,6);ctx.fill();ctx.stroke();
+  txt('Cool gas',185,534,{sz:10,w:700,a:'center',c:C.ink2});
+  ctx.fillStyle='#fff';ctx.strokeStyle=o.esc?C.purple:'#C5CDD8';rr(150,558,70,28,6);ctx.fill();ctx.stroke();
+  txt('ESC HV',185,572,{sz:10,w:700,a:'center',c:C.ink2});
+  pipe([[220,534],[464,534],[464,500]],!!o.cool,'rgba(127,179,227,.95)');
+  pl([[220,572],[470,572],[470,500]],o.esc?'rgba(112,48,160,.6)':'#C5CDD8',1.4,[3,3]);
+}
+function drawPumpP(o){
+  pipe([[718,455],[730,455]],!!o.pump);
+  ctx.fillStyle='#fff';ctx.strokeStyle='#94A3B8';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(742,455,12,0,TAU);ctx.fill();ctx.stroke();
+  const open=o.tv!=null?o.tv:.5;
+  ctx.save();ctx.translate(742,455);ctx.rotate(-open*Math.PI/2);ctx.strokeStyle=C.ink2;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,10);ctx.stroke();ctx.restore();
+  pipe([[754,455],[762,455]],!!o.pump);
+  ctx.fillStyle='#fff';ctx.strokeStyle='#CBD2DC';ctx.lineWidth=1.2;rr(762,428,92,54,8);ctx.fill();ctx.stroke();
+  ctx.save();ctx.translate(784,455);ctx.strokeStyle='#64748B';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.stroke();
+  for(let k=0;k<6;k++){const a=time*9+k*TAU/6;ctx.beginPath();ctx.moveTo(3*Math.cos(a),3*Math.sin(a));ctx.lineTo(11*Math.cos(a+.35),11*Math.sin(a+.35));ctx.stroke();}
+  ctx.restore();
+  txt('Turbo',802,449,{sz:10.5,w:600,c:C.ink2});txt('pump',802,463,{sz:10.5,w:600,c:C.ink2});
+  txt('Throttle',742,476,{sz:8.5,c:C.label,a:'center'});txt('→ scrubber',808,494,{sz:9,c:C.label,a:'center'});
+}
+function drawFC(x0,x1,on,hl){
+  const w=x1-x0;ctx.fillStyle='#9AA3B2';ctx.fillRect(x0,398,w,22);
+  ctx.fillStyle='#2F3646';ctx.fillRect(x0+6,402,w-12,15);
+  ctx.fillStyle='#9AA3B2';ctx.fillRect(x0,398,w*.32,4);ctx.fillRect(x1-w*.32,398,w*.32,4);
+  ctx.fillStyle='#C0392B';ctx.fillRect(x0+1,404,4,12);ctx.fillStyle='#2563EB';ctx.fillRect(x1-5,404,4,12);
+  if(on){ctx.fillStyle='rgba(15,140,80,.55)';ctx.fillRect(x0+8,414,(w-16)*(.4+.6*Math.abs(Math.sin(time*3))),2);}
+  if(hl){ctx.save();ctx.strokeStyle=C.green;ctx.lineWidth=1.6;ctx.setLineDash([3,3]);ctx.strokeRect(x0-3,395,w+6,28);ctx.restore();}
+}
+function drawBaseP(o={}){
+  ctx.fillStyle='#EDF1F5';for(let x=12;x<LW;x+=24)for(let y=12;y<LH;y+=24)ctx.fillRect(x,y,1.3,1.3);
+  drawGasPanelP(o);drawBottomP(o);
+  ctx.fillStyle='#F3F5F9';ctx.fillRect(272,104,436,386);
+  const wg=ctx.createLinearGradient(0,96,0,500);wg.addColorStop(0,'#CBD2DC');wg.addColorStop(1,'#AEB7C4');ctx.fillStyle=wg;
+  ctx.fillRect(262,96,456,8);ctx.fillRect(262,96,10,404);ctx.fillRect(708,96,10,404);ctx.fillRect(262,490,456,10);
+  ctx.fillStyle='#F3F5F9';ctx.fillRect(708,440,10,30);
+  ctx.fillStyle='#F3F5F9';ctx.fillRect(262,170,10,12);                       // gas inlet port
+  if(o.slit){ctx.fillStyle='#F3F5F9';ctx.fillRect(262,366,10,30);}else{ctx.fillStyle='#8B95A7';ctx.fillRect(262,366,4,30);}
+  const wb=o.wallB||0;if(wb>.01){const t=1+wb*5;ctx.fillStyle=`rgba(217,119,6,${.25+.45*wb})`;ctx.fillRect(272,128,t,340);ctx.fillRect(708-t,128,t,310);}
+  // antenna housing + coils
+  ctx.fillStyle='#fff';ctx.strokeStyle=o.rf?C.purple:'#C5CDD8';ctx.lineWidth=1.2;rr(300,54,380,40,8);ctx.fill();ctx.stroke();
+  const ia=o.rf?clamp(o.rfI==null?1:o.rfI,0,1):0;
+  for(let i=0;i<8;i++){const x=332+i*45,y=76;
+    if(ia>.02){const g=ctx.createRadialGradient(x,y,2,x,y,14);g.addColorStop(0,`rgba(155,89,208,${.35*ia})`);g.addColorStop(1,'rgba(155,89,208,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,14,0,TAU);ctx.fill();}
+    ctx.fillStyle='#F6E7D3';ctx.strokeStyle='#C27C2C';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,7,0,TAU);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='#8A5A1E';ctx.lineWidth=1.2;ctx.beginPath();
+    if(i%2){ctx.moveTo(x-3.5,y-3.5);ctx.lineTo(x+3.5,y+3.5);ctx.moveTo(x+3.5,y-3.5);ctx.lineTo(x-3.5,y+3.5);ctx.stroke();}
+    else{ctx.fillStyle='#8A5A1E';ctx.arc(x,y,1.8,0,TAU);ctx.fill();}}
+  txt('RF antenna (ICP-type, model)',306,46,{sz:9,mono:true,c:o.rf?C.purple:C.label});
+  // dielectric window
+  ctx.fillStyle='rgba(205,228,247,.95)';ctx.fillRect(276,104,428,22);ctx.strokeStyle='#9CC3E6';ctx.lineWidth=1;ctx.strokeRect(276.5,104.5,427,21);
+  txt('dielectric window',490,115,{sz:8.5,mono:true,a:'center',c:'#5B87B5'});
+  // matcher + RF generator
+  const lc=o.rf?C.purple:'#AEB7C4';
+  pl([[728,108],[724,108],[724,76],[686,76]],lc,1.8);
+  ctx.fillStyle='#fff';ctx.strokeStyle='#C5CDD8';ctx.lineWidth=1.3;rr(728,96,100,42,8);ctx.fill();ctx.stroke();
+  txt('Matcher',778,111,{sz:10.5,w:600,a:'center',c:C.ink2});txt('→ 50 Ω',778,125,{sz:8.5,mono:true,a:'center',c:C.label});
+  pl([[828,117],[836,117]],lc,1.8);
+  genBox(836,92,96,52,'RF source','13.56 MHz*',!!o.rf,2.5,C.purple);
+  // platen assembly
+  ctx.fillStyle='#EADFC8';ctx.strokeStyle='#CDBE9E';ctx.lineWidth=1;[[326,404],[640,404]].forEach(([x,y])=>{rr(x,y,14,86,3);ctx.fill();ctx.stroke();});
+  const bg=ctx.createLinearGradient(0,420,0,470);bg.addColorStop(0,'#C9CFD9');bg.addColorStop(1,'#9AA3B2');ctx.fillStyle=bg;ctx.fillRect(340,420,300,50);
+  ctx.fillStyle='rgba(58,122,214,.32)';for(let i=0;i<7;i++){rr(352+i*41,440,28,7,3);ctx.fill();}
+  if(o.bias){ctx.strokeStyle=`rgba(232,85,59,${o.biasOn?.85:.3})`;ctx.lineWidth=1.6;ctx.strokeRect(340,420,300,50);}
+  ctx.fillStyle='#B4BCC8';ctx.fillRect(472,470,36,20);
+  ctx.fillStyle='#E8E4DA';ctx.fillRect(345,412,290,8);
+  pl([[352,416],[628,416]],o.esc?'rgba(112,48,160,.8)':'#9AA3B2',1.2,[4,3]);
+  drawFC(FCX[0][0],FCX[0][1],o.fcOn,o.fcHL);drawFC(FCX[1][0],FCX[1][1],o.fcOn,o.fcHL);
+  ctx.fillStyle='#AEB7C4';for(let x=274;x<322;x+=8)ctx.fillRect(x,472,5,4);for(let x=658;x<706;x+=8)ctx.fillRect(x,472,5,4);
+  const pins=o.pins||0, wx=o.wx||0;
+  if(pins>0){ctx.fillStyle='#64748B';[420,560].forEach(x=>ctx.fillRect(x-1.5,412-pins*16,3,pins*16));}
+  if(o.wafer!==false){
+    const wy=406-pins*16, x=WAF.x+wx;
+    ctx.fillStyle='#5B6475';ctx.fillRect(x,wy,WAF.w,6);
+    ctx.fillStyle=o.doped?`rgba(37,99,235,${.35+.5*o.doped})`:'rgba(120,180,240,.95)';ctx.fillRect(x,wy-2,WAF.w,2);
+    if(o.cool&&!pins){ctx.save();ctx.strokeStyle='rgba(127,179,227,.95)';ctx.lineWidth=1.3;ctx.setLineDash([3,4]);ctx.lineDashOffset=-time*20;ctx.beginPath();ctx.moveTo(x+4,wy+6.6);ctx.lineTo(x+WAF.w-4,wy+6.6);ctx.stroke();ctx.restore();}
+  }
+  drawPumpP(o);
+  pl([[262,300],[240,300]],'#AEB7C4',3);ctx.fillStyle='#fff';ctx.strokeStyle='#94A3B8';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(228,300,11,0,TAU);ctx.fill();ctx.stroke();
+  txt('CM',228,300,{sz:8.5,w:700,c:C.ink2,a:'center',mono:true});
+  if(o.p!=null)txt(typeof o.p==='string'?o.p:`${o.p.toFixed(0)} mTorr`,228,322,{sz:9.5,c:C.purple,a:'center',mono:true,w:600});
+  pl([[300,500],[300,508]],'#475569',1.4);gnd(300,508);
+  txt('Wafer · platen (−V pulses)',724,392,{sz:10.5,w:600,c:o.biasOn?C.coral:C.ink2});
+  txt('Faraday cups',724,408,{sz:9.5,c:o.fcOn?C.green:C.label});
+  if(o.gapDim){arrow(300,250,300,132,C.label,1);arrow(300,270,300,394,C.label,1);txt('≈ 100 mm*',306,260,{sz:10,mono:true,c:C.muted});}
+  if(o.hl)highlightPart(o.hl);
+}
+function sheathLabelsP(ps){
+  txt('Bulk plasma',724,250,{sz:10.5,w:600,c:C.purpleMid});
+  txt(`sheath ≈ ${(ps.sB/PXMM).toFixed(1)} mm`,724,YB-ps.sB-10>160?YB-ps.sB-10:170,{sz:9.5,mono:true,c:ps.on?C.coral:C.label});
+  txt(ps.on?`V_wafer −${(S.V*ps.Vf).toFixed(1)} kV`:'V_wafer ≈ floating',724,330,{sz:10,mono:true,w:600,c:ps.on?C.coral:C.muted});
+  txt(ps.on?'pulse ON':'pulse OFF',724,346,{sz:9.5,mono:true,c:ps.on?C.coral:C.label});
+}
+function drawSheathP(ps,I){
+  drawPlasma(ps,I);
+  if(ps.on){ctx.save();ctx.beginPath();ctx.rect(X0,YT,X1-X0,YB-YT);ctx.clip();const y=YB-ps.sB,g=ctx.createLinearGradient(0,y,0,YB);
+    g.addColorStop(0,'rgba(232,85,59,.04)');g.addColorStop(1,'rgba(232,85,59,.16)');ctx.fillStyle=g;ctx.fillRect(X0,y,X1-X0,ps.sB);
+    pl([[X0,y],[X1,y]],'rgba(232,85,59,.55)',1.2,[4,4]);ctx.restore();}
+}
+
+/* ---------- PLAD particle motion ---------- */
+function moveEp(p,ps,f){
+  lang_(p,f,2.4,.9);cap(p,5);p.x+=p.vx*f;p.y+=p.vy*f;
+  if(p.x<X0+3){p.x=X0+3;p.vx=Math.abs(p.vx);}if(p.x>X1-3){p.x=X1-3;p.vx=-Math.abs(p.vx);}
+  if(p.y<YT+3){p.y=YT+3;p.vy=Math.abs(p.vy);}
+  const yb=YB-ps.sB;if(p.y>yb){if(!ps.on&&rnd()<.35)return'B';p.y=yb-1-rnd()*3;p.vy=-Math.abs(p.vy);}
+  return null;}
+function moveIp(p,ps,f,cx){
+  const yb=YB-ps.sB;
+  if(p.y<yb){lang_(p,f,.12,.96);p.vy+=.008*f;}
+  else{p.vy+=(ps.on?.32*ps.Vf+.02:.03)*f;p.vx*=.995;
+    if(cx&&ps.on&&!p.cx&&rnd()<clamp(Math.abs(p.vy)*f/(lamIon(S.p)*PXMM),0,1)*.5){p.cx=true;addRing(p.x,p.y,'232,85,59',.4,8);p.vy=.4;p.vx+=(rnd()-.5)*2.2;}}
+  cap(p,12);p.x+=p.vx*f;p.y+=p.vy*f;
+  if(p.x<X0+3){p.x=X0+3;p.vx=Math.abs(p.vx);}if(p.x>X1-3){p.x=X1-3;p.vx=-Math.abs(p.vx);}
+  if(p.y<YT+2){p.y=YT+2;p.vy=Math.abs(p.vy);}
+  if(p.y>=YB-1){if(p.x>=WAF.x&&p.x<=WAF.x+WAF.w)return'W';if((p.x>=FCX[0][0]&&p.x<=FCX[0][1])||(p.x>=FCX[1][0]&&p.x<=FCX[1][1]))return'F';return'P';}
+  return null;}
+function seedPlasma(ne_,ni){for(let k=0;k<ne_;k++){const q=bulkPt();spawn('e',q.x,q.y);}for(let k=0;k<ni;k++){const q=bulkPt();spawn(pickIon(),q.x,q.y);}}
+function runPlasma(ps,f,o={}){
+  for(const p of parts){const c=SP[p.s].cat;
+    if(c==='e'){const r=moveEp(p,ps,f);if(r){if(o.eHit)o.eHit(p);placeBulk(p);}}
+    else if(c==='i'){const r=moveIp(p,ps,f,o.cx);if(r){if(o.iHit)o.iHit(p,r);else if(r==='W')addFlash(p.x,YB-1,'232,85,59',.3,8);p.s=pickIon();p.cx=false;placeBulk(p);}}
+    else if(c==='n'||c==='r'||c==='b'){lang_(p,f,c==='n'?.4:1,.94);p.x+=p.vx*f;p.y+=p.vy*f;p.age+=f/60;
+      if(c==='b'&&p.age>3){p.dead=true;continue;}boxR(p,X0+3,X1-3,YT+3,YB-ps.sB-2);}}
+  parts=parts.filter(p=>!p.dead);
+}
+
+/* ---------- hotspots (step 1) ---------- */
+const PARTS=[
+  {id:'mfc',r:[[179,57,34,28],[179,137,34,28],[179,217,34,28]]},
+  {id:'b2h6',r:[[22,30,156,56]]},{id:'he',r:[[22,110,156,56]]},{id:'ph3',r:[[22,190,156,56]]},
+  {id:'antenna',r:[[300,54,380,40]]},{id:'window',r:[[276,102,428,26]]},{id:'match',r:[[728,96,100,42]]},{id:'rfgen',r:[[836,92,96,54]]},
+  {id:'fc',r:[[287,395,38,28],[655,395,38,28]]},{id:'wafer',r:[[350,394,280,12]]},{id:'esc',r:[[345,411,290,9]]},
+  {id:'iso',r:[[324,402,18,88],[638,402,18,88]]},{id:'platen',r:[[342,421,296,50],[472,470,36,56]]},
+  {id:'gap',r:[[286,140,408,240]]},{id:'bias',r:[[558,520,174,54]]},{id:'dose',r:[[746,520,154,54]]},
+  {id:'cool',r:[[148,518,74,32]]},{id:'eschv',r:[[148,556,74,32]]},{id:'cm',r:[[212,286,52,30]]},
+  {id:'pv',r:[[728,441,28,28]]},{id:'tmp',r:[[760,426,96,58]]},{id:'slit',r:[[256,362,20,38]]},
+  {id:'wall',r:[[258,130,16,232],[704,130,16,306],[258,488,464,14]]},
+];
+
+/* ============================== STEPS ============================== */
+const SC=[];
+
+/* ---- 1 · Hardware ---- */
+SC[0]={legend:[],cls:'one',
+  init(){parts=[];fx=[];},
+  draw(){drawBaseP({hl:hoverPart||pinPart,gapDim:true,p:'< 1 mTorr'});},
+  inst(){const I=IL('hw');return card('HARDWARE',I.title,`<div class="stats" style="grid-template-columns:repeat(6,minmax(0,1fr))">${I.stats.map(([k,v])=>`<div class="stat"><div class="stat-k">${k}</div><div class="stat-v" style="font-size:12px">${v}</div></div>`).join('')}</div>`);},
+  rd(){return{p:'< 1 mTorr',T:'25 °C'};},
+};
+
+/* ---- 2 · Pump, gas, stabilize ---- */
+const pmap={to:v=>Math.round(Math.log10(v/2)/2*100),from:s=>Math.round(2*Math.pow(100,s/100))};
+const pickGas=()=>rnd()<.12+S.x/100*2?'B2H6':'He';
+SC[1]={legend:['B2H6','He'],
+  init(){parts=[];fx=[];},
+  update(dt){const f=dt*60,lp=Math.max(2,lamGas(S.p)*PXMM),target=clamp(Math.round(14+S.p*1.3),14,170);
+    if(parts.length<target&&rnd()<.6*f){const p=spawn(pickGas(),X0+12+rnd()*30,176+rnd()*20,1+rnd(),(rnd()-.5)*1.2);if(parts.filter(q=>q.tr).length<5)p.tr=[];}
+    for(const p of parts){const sp=Math.hypot(p.vx,p.vy)||1;if(rnd()<clamp(sp*f/lp,0,1)){const a=rnd()*TAU,v=1.2+rnd()*1.6;p.vx=v*Math.cos(a);p.vy=v*Math.sin(a);}
+      const dx=p.x-XC;p.x+=(p.vx+(p.y<392?.06:.25))*f;p.y+=(p.vy+(p.y<392?.08:.3))*f;
+      if(p.x<275){p.x=275;p.vx=Math.abs(p.vx);}if(p.x>705){p.x=705;p.vx=-Math.abs(p.vx);}if(p.y<130){p.y=130;p.vy=Math.abs(p.vy);}
+      if(p.x>323&&p.x<657&&p.y>394){p.y=394;p.vy=-Math.abs(p.vy);p.x+=dx>0?.6:-.6;}
+      if(p.tr){p.tr.push([p.x,p.y]);if(p.tr.length>45)p.tr.shift();}}
+    parts=parts.filter(p=>p.y<476);while(parts.length>target+12)parts.shift();},
+  draw(){drawBaseP({gas:true,esc:true,cool:true,p:S.p,pump:true,tv:clamp(1-S.p/150,.15,1)});
+    for(const p of parts)if(p.tr&&p.tr.length>1)pl(p.tr,'rgba(112,48,160,.38)',1.2);
+    drawParts();drawFx();
+    const sc=sChild(S.V,ne());pl([[X0,YB-Math.min(sc*PXMM,170)],[X1,YB-Math.min(sc*PXMM,170)]],'rgba(232,85,59,.45)',1,[5,5]);
+    txt(`${IL('s1').sh} @ −${S.V.toFixed(1)} kV ≈ ${sc.toFixed(0)} mm`,X1-6,YB-Math.min(sc*PXMM,170)-8,{sz:9,a:'right',c:C.coral});},
+  inst(){const I=IL('s1');return card('LIVE',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL',I.p,`<div class="ctls">${rng('r1p',I.p,0,100,1,pmap.to(S.p))}${rng('r1v','Bias (preview)',.2,10,.1,S.V)}<div class="stats">${statH('s1l',I.lam)}${statH('s1s',I.sl)}${statH('s1g',I.reg)}</div></div>`);},
+  bind(){bindRange('r1p',()=>pmap.to(S.p),v=>S.p=pmap.from(v),()=>`${S.p} mTorr`);bindRange('r1v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`);},
+  chart(){const I=IL('s1'),lam=lamGas(S.p),sc=sChild(S.V,ne()),sl=sc/lam;
+    setStat('s1l',lam>=1?`${lam.toFixed(1)}<small> mm</small>`:`${(lam*1000).toFixed(0)}<small> µm</small>`);setStat('s1s',sl.toFixed(1));
+    setStat('s1g',sl<1?I.free:sl<5?I.trans:I.coll,sl<5?'pass':'');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:40,r:W-10,t:10,b:H-16};
+    const px0=Math.log10(2),px1=Math.log10(300),X=v=>b.l+(Math.log10(v)-px0)/(px1-px0)*(b.r-b.l),Y=v=>b.b-(Math.log10(v)+1)/3.2*(b.b-b.t);
+    [2,5,10,30,100,300].forEach(v=>{gl(g,[[X(v),b.t],[X(v),b.b]],C.line,1);gt(g,String(v),X(v),b.b+9,{a:'center',sz:9,mono:true,c:C.label});});
+    [.1,1,10,100].forEach(v=>{gl(g,[[b.l,Y(v)],[b.r,Y(v)]],C.line,1);gt(g,String(v),b.l-5,Y(v),{a:'right',sz:9,mono:true,c:C.label});});
+    const s1=sChild(1,ne()),s10=sChild(10,ne());g.fillStyle='rgba(232,85,59,.09)';g.fillRect(b.l,Y(s10),b.r-b.l,Y(s1)-Y(s10));
+    gt(g,`${I.sh} 1–10 kV`,b.r-4,Y(s10)+8,{a:'right',sz:9,c:C.coral});gl(g,[[b.l,Y(sc)],[b.r,Y(sc)]],C.coral,1.2,[4,3]);
+    const pts=[];for(let i=0;i<=60;i++){const p=Math.pow(10,px0+(px1-px0)*i/60);pts.push([X(p),Y(lamGas(p))]);}gl(g,pts,C.green,2);
+    g.fillStyle=C.purpleMid;g.beginPath();g.arc(X(30),Y(lamGas(30)),3.5,0,TAU);g.fill();gt(g,I.etch,X(30)+6,Y(lamGas(30))-8,{sz:9,c:C.purpleMid});
+    const x=X(S.p),y=Y(lam);g.fillStyle=C.green;g.beginPath();g.arc(x,y,5,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+    gt(g,'λ, s [mm]',b.l+4,b.t+6,{sz:9,mono:true,c:C.label});gt(g,'p [mTorr]',b.r-4,b.b-8,{a:'right',sz:9,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',gas:`B₂H₆ ${S.x} % in He`};},
+};
+
+/* ---- 3 · Ignition & diborane chemistry ---- */
+const st2={ev:0,tick:[],dirty:true};
+function rx2(h,tag){st2.tick.unshift(`${h} <em>· ${tag}</em>`);if(st2.tick.length>3)st2.tick.pop();st2.dirty=true;}
+function nT2(){const x=S.x/100;return{B2H6:Math.round(6+90*x),He:Math.round(30*(1-x))};}
+function massLines(){const w=ionMix();return[[1,'H⁺',w.H3p*.25],[2,'H₂⁺',w.H3p*.25],[3,'H₃⁺',w.H3p*.5],[4,'He⁺',w.Hep],[11,'B⁺',w.Bp],[12,'BH⁺',w.BH2p*.3],[13,'BH₂⁺',w.BH2p*.45],[14,'BH₃⁺',w.BH2p*.25],[26,'B₂H₄⁺',w.B2H5p*.35],[27,'B₂H₅⁺',w.B2H5p*.65]];}
+SC[2]={legend:['B2H6','He','e','B2H5p','BH2p','Bp','H3p','Hep','BH3','H'],cls:'tall',
+  init(){parts=[];fx=[];st2.tick=[];st2.dirty=true;const n=nT2();for(const s in n)for(let k=0;k<n[s];k++){const q=bulkPt(4);spawn(s,q.x,q.y);}seedPlasma(18,12);},
+  update(dt){const f=dt*60,ps=pulseState('on');ps.sB=Math.max(3,5*lamD(ne())*PXMM);ps.on=false;this.ps=ps;const R=IL('s2').rx;
+    for(const p of parts){const c=SP[p.s].cat;p.age+=dt;
+      if(c==='e'){if(moveEp(p,ps,f))placeBulk(p);}
+      else if(c==='i'){lang_(p,f,.15,.96);p.x+=p.vx*f;p.y+=p.vy*f;boxR(p,X0+4,X1-4,YT+4,YB-5);}
+      else{lang_(p,f,c==='r'?1.2:.4,.94);p.x+=p.vx*f;p.y+=p.vy*f;
+        if(c==='r'&&(p.y>YB-4)&&rnd()<.5){p.dead=true;addFlash(p.x,YB-2,'58,122,214',.3,6);continue;}
+        if(c==='r'&&p.age>8){p.dead=true;continue;}boxR(p,X0+3,X1-3,YT+3,YB-3);}}
+    st2.ev+=dt;
+    if(st2.ev>.16){st2.ev=0;const d=1-Math.exp(-S.rf/1500);
+      const pick=s=>{const a=parts.filter(p=>p.s===s&&!p.dead);return a.length?a[Math.floor(rnd()*a.length)]:null;};
+      const u=rnd();let t,x=null,y=null;
+      if(u<.35&&(t=pick('B2H6'))){x=t.x;y=t.y;t.dead=true;
+        if(rnd()<.5-.25*d){spawn('B2H5p',x,y);spawn('H',x+3,y,.5,0);spawn('e',x-3,y);rx2('e⁻ + B₂H₆ → B₂H₅⁺ + H + 2e⁻',R.di);}
+        else{spawn('BH3',x-3,y,-.6,0);spawn('BH3',x+3,y,.6,0);rx2('e⁻ + B₂H₆ → 2 BH₃ + e⁻',R.d);}}
+      else if(u<.55&&(t=pick('BH3'))){x=t.x;y=t.y;t.dead=true;spawn(rnd()<d*.5?'Bp':'BH2p',x,y);spawn('H',x+3,y,.4,0);rx2(d>.6&&rnd()<.4?'e⁻ + BH₃ → B⁺ + 3H + 2e⁻':'e⁻ + BH₃ → BH₂⁺ + H + 2e⁻',R.di);}
+      else if(u<.72&&(t=pick('He'))){x=t.x;y=t.y;t.dead=true;spawn('Hep',x,y);spawn('e',x+3,y-3);rx2('e⁻ + He → He⁺ + 2e⁻',R.ion);}
+      else if(u<.86){const q=bulkPt();x=q.x;y=q.y;spawn('H3p',x,y);rx2('H₂⁺ + H₂ → H₃⁺ + H',R.h3);}
+      else if((t=pick('B2H6'))){x=t.x;y=t.y;t.dead=true;spawn('B2H5p',x,y);spawn('H',x,y+3,0,.4);rx2('He* + B₂H₆ → B₂H₅⁺ + H + He + e⁻',R.pen);}
+      if(x!=null)addFlash(x,y,'230,226,255',.35,10);}
+    parts=parts.filter(p=>!p.dead);
+    const n=nT2();for(const s in n){while(count(s)<n[s])spawn(s,X0+12+rnd()*30,176+rnd()*20,.8,0);while(count(s)>n[s]+4)parts.splice(parts.findIndex(p=>p.s===s),1);}
+    while(count('e')<18){const q=bulkPt();spawn('e',q.x,q.y);}while(count('e')>26)parts.splice(parts.findIndex(p=>p.s==='e'),1);
+    let ni=0;for(const p of parts)if(SP[p.s].cat==='i')ni++;
+    while(ni>14){const i=parts.findIndex(p=>SP[p.s].cat==='i');parts.splice(i,1);ni--;}
+    while(count('BH3')>16)parts.splice(parts.findIndex(p=>p.s==='BH3'),1);while(count('H')>14)parts.splice(parts.findIndex(p=>p.s==='H'),1);},
+  draw(){const ps=this.ps||pulseState('on');drawBaseP({rf:true,gas:true,esc:true,cool:true,p:S.p,pump:true});drawPlasma({sT:3,sB:ps.sB,expT:0,expB:0},.9);drawParts();drawFx();
+    txt('Bulk plasma',724,250,{sz:10.5,w:600,c:C.purpleMid});txt('bias OFF → floating sheath',724,346,{sz:9.5,mono:true,c:C.label});},
+  inst(){const I=IL('s2');return card('SPECTRUM',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL',I.tick,`<div class="ctls">${rng('r2r',I.rf,300,3000,50,S.rf)}${rng('r2x',I.x,1,30,1,S.x)}<div class="stats">${statH('s2b',I.bpi)}${statH('s2h',I.hs)}${statH('s2m',I.heavy)}</div><div class="ticker" id="tick2"></div></div>`);},
+  bind(){bindRange('r2r',()=>S.rf,v=>S.rf=v,()=>`${S.rf} W`);bindRange('r2x',()=>S.x,v=>S.x=v,()=>`${S.x} %`);st2.dirty=true;},
+  chart(){const I=IL('s2'),w=ionMix();
+    if(st2.dirty){const t=$('tick2');if(t)t.innerHTML=st2.tick.map(s=>`<div>${s}</div>`).join('')||'<div><em>…</em></div>';st2.dirty=false;}
+    setStat('s2b',bPerIon().toFixed(2));setStat('s2h',`${(w.H3p*100).toFixed(0)}<small> %</small>`);setStat('s2m',`${(w.B2H5p*100).toFixed(0)}<small> %</small>`);
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:30,r:W-10,t:18,b:H-18},X=m=>b.l+m/30*(b.r-b.l),ym=Math.max(.15,...massLines().map(l=>l[2]))*1.15,Y=v=>b.b-v/ym*(b.b-b.t);
+    for(let m=0;m<=30;m+=5){gl(g,[[X(m),b.t],[X(m),b.b]],C.line,1);gt(g,String(m),X(m),b.b+10,{a:'center',sz:9,mono:true,c:C.label});}
+    for(const [m,lab,v] of massLines()){const hasB=m>=11,col=m>=26?'#E8553B':m>=11?'#F07B3F':m===4?'#FB923C':'#F2A541';
+      g.fillStyle=col;g.fillRect(X(m)-4,Y(v),8,b.b-Y(v));if(v>ym*.04)gt(g,lab,X(m),Y(v)-7,{a:'center',sz:9,w:600,c:hasB?'#8A2E1C':C.muted});}
+    gl(g,[[b.l,b.b],[b.r,b.b]],'#CBD2DC',1);gt(g,'m/q [amu]',b.r,b.b+10,{a:'right',sz:9,mono:true,c:C.label});gt(g,'ion share',b.l+2,b.t-8,{sz:9,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:`${S.rf} W`,gas:`B₂H₆ ${S.x} %`};},
+};
+
+/* ---- 4 · Pulsed DC bias & sheath ---- */
+function tauExp(){const n=ne()*1e6,wpi=Math.sqrt(n*QE*QE/(EPS0*mEff()*AMU)),r=sChild(S.V,ne())/sMat(S.V,ne());return 2/wpi*Math.pow(r,1.5)*1e6;}  // µs
+function dVpulse(){const J=QE*gIon()*1e4,C_=3*EPS0/1e-6;return J*S.pw*1e-6/C_;}
+SC[3]={legend:['e','B2H5p','BH2p','H3p','Hep'],pausable:true,
+  init(){parts=[];fx=[];seedPlasma(30,22);},
+  update(dt){const f=dt*60,ps=pulseState();this.ps=ps;runPlasma(ps,f,{eHit:p=>addFlash(p.x,YB-2,'240,180,40',.3,8)});},
+  draw(){const ps=this.ps||pulseState();drawBaseP({rf:true,rfI:ps.I,gas:true,esc:true,cool:true,p:S.p,pump:true,bias:true,biasOn:ps.on,fcOn:ps.on});drawSheathP(ps,ps.I);drawParts();drawFx();sheathLabelsP(ps);
+    if(duty()<.22)txt(lang==='ko'?'펄스 ON 구간은 실제보다 길게 표시':'pulse ON drawn longer than real',X0+6,YT+14,{sz:9,c:C.label});},
+  inst(){const I=IL('s3');return card('LIVE',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL','Pulsed bias',`<div class="ctls g2">${rng('r3v',I.V,.2,10,.1,S.V)}${rng('r3w',I.pw,5,100,1,S.pw)}${rng('r3f',I.f,.5,10,.5,S.f)}
+      <div class="seg-row"><span class="k">${I.mode}</span>${seg('seg3',[['pulsed',I.pulsed],['cont',I.cont]],S.rfMode)}<button class="btn" id="b3p">${S.paused?'▶':'❚❚'}</button></div>
+      <div class="stats four" style="grid-column:1/-1">${statH('s3a',I.s0)}${statH('s3b',I.sc)}${statH('s3d',I.duty)}${statH('s3q',I.dv)}</div></div>`);},
+  bind(){bindRange('r3v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`);bindRange('r3w',()=>S.pw,v=>S.pw=v,()=>`${S.pw} µs`);bindRange('r3f',()=>S.f,v=>S.f=v,()=>`${S.f} kHz`);
+    bindSeg('seg3',v=>S.rfMode=v);$('b3p').onclick=e=>{S.paused=!S.paused;e.target.textContent=S.paused?'▶':'❚❚';};},
+  chart(){const I=IL('s3'),n=ne(),s0=sMat(S.V,n),sc=sChild(S.V,n),dv=dVpulse();
+    setStat('s3a',`${s0.toFixed(1)}<small> mm</small>`);setStat('s3b',`${sc.toFixed(0)}<small> mm</small>`);setStat('s3d',`${(duty()*100).toFixed(0)}<small> %</small>`);
+    setStat('s3q',`${dv.toFixed(1)}<small> V</small>`,dv>25?'fail':'pass');
+    setMsg(dv>25?I.warn:`${I.ok} · ${I.tau} ≈ ${tauExp().toFixed(2)} µs`,dv>25?'warn':'info');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:42,r:W-40,t:16,b:H-16},Tp=1000/S.f,Tm=3*Tp,X=t=>b.l+t/Tm*(b.r-b.l);
+    const mid=(b.t+b.b)/2,Vm=Math.max(1,Math.ceil(S.V)),Yv=v=>b.t+v/Vm*(mid-6-b.t),smax=Math.max(10,sc*1.15),Ys=s=>b.b-s/smax*(b.b-mid-6);
+    gl(g,[[b.l,mid],[b.r,mid]],C.line,1);
+    for(let i=0;i<3;i++){const a=X(i*Tp),w=X(i*Tp+S.pw)-a;g.fillStyle='rgba(232,85,59,.07)';g.fillRect(a,b.t,Math.max(w,1),b.b-b.t);
+      if(S.rfMode==='pulsed'){g.fillStyle='rgba(155,89,208,.12)';g.fillRect(a,b.b-4,Math.max(X(i*Tp+S.pw+Tp*.15)-a,2),4);}}
+    gl(g,[[b.l,b.t],[b.r,b.t]],'#CBD2DC',1);
+    for(let v=0;v<=Vm;v+=Vm>4?2:1)gt(g,`−${v}`,b.l-5,Yv(v),{a:'right',sz:9,mono:true,c:C.label});
+    for(let s=0;s<=smax;s+=smax>40?20:smax>20?10:5)gt(g,String(s),b.r+5,Ys(s),{sz:9,mono:true,c:C.label});
+    const vp=[],sp=[],N=420,tauS=.02*S.pw;
+    for(let i=0;i<=N;i++){const t=i/N*Tm,tp=t%Tp,on=tp<S.pw;
+      vp.push([X(t),Yv(on?S.V*(1-Math.exp(-tp/Math.max(S.tr*.35,.2))):S.V*Math.exp(-(tp-S.pw)/Math.max(S.tr*.35,.2)))]);
+      sp.push([X(t),Ys(on?s0+(sc-s0)*(1-Math.exp(-tp/Math.max(tauExp(),.05))):.6+(sc-.6)*Math.exp(-(tp-S.pw)/Math.max(tauExp()*.6,.05)))]);}
+    gl(g,vp,C.purple,2);gl(g,sp,C.green,1.8);
+    const now=pp*Tp;gl(g,[[X(now),b.t],[X(now),b.b]],'rgba(232,85,59,.5)',1,[3,3]);
+    gt(g,'— '+I.vt+' [kV]',b.l+4,b.t-8,{sz:9,w:600,c:C.purple});gt(g,'— '+I.st+' [mm]',b.l+120,b.t-8,{sz:9,w:600,c:C.green});
+    if(S.rfMode==='pulsed')gt(g,'▬ '+I.pl,b.l+220,b.t-8,{sz:9,w:600,c:C.purpleMid});gt(g,'t [µs]',b.r,b.b+10,{a:'right',sz:9,mono:true,c:C.label});
+    for(let i=0;i<=3;i++)gt(g,(i*Tp).toFixed(0),X(i*Tp),b.b+10,{a:'center',sz:8.5,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:S.rfMode==='pulsed'?'pulsed':'CW',bias:`−${S.V.toFixed(1)} kV · ${(duty()*100).toFixed(0)} %`,slow:slowF()};},
+};
+
+/* ---- 5 · Energy per boron atom ---- */
+let iedfC={k:'',h:null,mean:0,full:0};
+function iedf(){const k=[S.V,S.p,S.rf,S.tr,S.pw,S.x].join('|');if(iedfC.k===k)return iedfC;
+  const w=ionMix(),N=24000,B=60,h=new Float32Array(B);let sum=0,cnt=0,full=0;
+  const wb={};let tw=0;for(const s in w){wb[s]=w[s]*ION[s].nB;tw+=wb[s];}
+  const sc=sChild(S.V,ne()),P0=Math.exp(-sc/lamIon(S.p)),fr=clamp(S.tr/S.pw,0,.6);
+  for(let i=0;i<N;i++){let u=rnd()*tw,s='Bp';for(const q in wb){if((u-=wb[q])<0){s=q;break;}}
+    let E=S.V;if(rnd()<fr)E=S.V*rnd();if(rnd()>P0)E*=1-Math.pow(rnd(),4/3);
+    const eb=E*11/ION[s].m;const bi=Math.min(B-1,Math.floor(eb/S.V*B));h[bi]+=1;sum+=eb;cnt++;if(eb>.95*S.V)full++;}
+  let m=0;for(const v of h)m=Math.max(m,v);for(let i=0;i<B;i++)h[i]/=m;
+  iedfC={k,h,mean:sum/cnt,full:full/cnt,sl:sc/lamIon(S.p)};return iedfC;}
+SC[4]={legend:['e','B2H5p','BH2p','Bp','Hep'],
+  init(){parts=[];fx=[];seedPlasma(26,24);},
+  update(dt){const f=dt*60,ps=pulseState();this.ps=ps;runPlasma(ps,f,{cx:true});},
+  draw(){const ps=this.ps||pulseState();drawBaseP({rf:true,rfI:ps.I,gas:true,esc:true,cool:true,p:S.p,pump:true,bias:true,biasOn:ps.on,fcOn:ps.on});drawSheathP(ps,ps.I);drawParts();drawFx();sheathLabelsP(ps);
+    txt('○ '+IL('s4').cx,X0+6,YT+14,{sz:9.5,w:600,c:C.coral});},
+  inst(){const I=IL('s4');return card('IEDF',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL','Energy',`<div class="ctls g2">${rng('r4v',I.V,.2,10,.1,S.V)}${rng('r4p',I.p,0,100,1,pmap.to(S.p))}${rng('r4r',I.rf,300,3000,50,S.rf)}${rng('r4t',I.tr,.2,10,.1,S.tr)}
+      <div class="stats" style="grid-column:1/-1">${statH('s4m',I.mean)}${statH('s4f',I.full)}${statH('s4s',I.sl)}</div></div>`);},
+  bind(){bindRange('r4v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`);bindRange('r4p',()=>pmap.to(S.p),v=>S.p=pmap.from(v),()=>`${S.p} mTorr`);
+    bindRange('r4r',()=>S.rf,v=>S.rf=v,()=>`${S.rf} W`);bindRange('r4t',()=>S.tr,v=>S.tr=v,()=>`${S.tr.toFixed(1)} µs`);},
+  chart(){const I=IL('s4'),r=iedf();
+    setStat('s4m',`${(r.mean/S.V*100).toFixed(0)}<small> % of eV</small>`);setStat('s4f',`${(r.full*100).toFixed(0)}<small> %</small>`);setStat('s4s',r.sl.toFixed(1),r.sl<1?'pass':r.sl>4?'fail':'');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:30,r:W-12,t:18,b:H-18},B=r.h.length,X=e=>b.l+e*(b.r-b.l),Y=v=>b.b-v*(b.b-b.t)*.92;
+    for(let i=0;i<=4;i++){const xx=X(i/4);gl(g,[[xx,b.t],[xx,b.b]],C.line,1);gt(g,`${(S.V*i/4).toFixed(S.V<2?2:1)}`,xx,b.b+10,{a:'center',sz:9,mono:true,c:C.label});}
+    const bw=(b.r-b.l)/B;for(let i=0;i<B;i++){const v=r.h[i];if(v<=0)continue;const e=(i+.5)/B;g.fillStyle=e>.95?C.coral:e>.8?'#F07B3F':e>.36&&e<.46?'#E8553B':'#F2A541';g.globalAlpha=.85;g.fillRect(b.l+i*bw+.5,Y(v),bw-1,b.b-Y(v));g.globalAlpha=1;}
+    [[11/27,'B₂H₅⁺ → 0.41',b.t-7,'center',0],[11/13,'BH₂⁺ → 0.85',b.t-7,'right',-4],[1,'B⁺ → 1.0',b.t+8,'right',-4]].forEach(([e,l,y,a,dx])=>{gl(g,[[X(e),b.t],[X(e),b.b]],C.purple,1,[3,3]);gt(g,l,X(e)+dx,y,{a,sz:9,w:600,c:C.purple});});
+    gl(g,[[b.l,b.b],[b.r,b.b]],'#CBD2DC',1);gt(g,'E / B atom [keV]',b.l+4,b.t+8,{sz:9,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:`${S.rf} W`,bias:`−${S.V.toFixed(1)} kV`,slow:slowF()};},
+};
+
+/* ---- 6 · Implant / deposit / sputter ---- */
+const st5={t:0,D:0,film:0,sp:0,run:true,dots:[],state:'run'};
+function reset5(){Object.assign(st5,{t:0,D:0,film:0,sp:0,run:true,dots:[],state:'run'});}
+function ebFrac(){const w=ionMix();let a=0,b=0;for(const k in w){const q=w[k]*ION[k].nB;a+=q*11/ION[k].m;b+=q;}return b?a/b:1;}
+function rpB(){return 5*Math.pow(Math.max(S.V*ebFrac(),.05),.8);}                               // nm, from mean energy per B (model)
+function rates5(){const G=gIon(),du=duty(),bpi=bPerIon(),x=S.x/100,E=S.V;
+  const Fimp=G*du*bpi, Fdep=4.8e15*x*Math.max(du,.05)*Math.sqrt(S.rf/1000), Yf=.18*Math.sqrt(E), Rrm=G*du*Yf, kin=.5*E/(E+1);
+  const Ys=.05+.1*Math.sqrt(E), Ns=5e22*rpB()*1e-7*2;return{G,du,Fimp,Fdep,Rrm,kin,Ys,Ns};}
+SC[5]={legend:['B2H5p','BH2p','Hep','BH3','Sis','B'],noLabels:true,
+  init(){parts=[];fx=[];reset5();},
+  update(dt){const r=rates5();
+    if(st5.run&&st5.state==='run'){const h=dt*6;
+      for(let i=0;i<10;i++){const ht=h/10,rm=Math.min(r.Rrm,(st5.film>0?1e30:r.Fdep));const knock=r.kin*Math.min(r.Fdep,r.Rrm);
+        st5.film=Math.max(0,st5.film+(r.Fdep-rm)*ht);const out=5*r.Ys*r.G*r.du*st5.D/r.Ns;st5.D+=(r.Fimp+knock-out)*ht;st5.sp+=out*ht;st5.t+=ht;}
+      const dsat=(r.Fimp+r.kin*Math.min(r.Fdep,r.Rrm))*r.Ns/(5*r.Ys*r.G*r.du);
+      if(st5.D>=S.tgt)st5.state='done';else if(dsat<S.tgt*1.02&&st5.D>.95*dsat)st5.state='sat';else if(st5.t>600)st5.state='sat';}
+    const f=dt*60;
+    if(st5.state==='run'&&rnd()<.5*f){const s=pickIon();spawn(s,170+rnd()*620,40,(rnd()-.5)*.6,2.5+rnd());}
+    if(st5.state==='run'&&rnd()<.2*f*S.x/10)spawn('BH3',170+rnd()*620,40,(rnd()-.5)*1.2,1+rnd());
+    const ys=300-Math.min(st5.film/1.3e15,12)*6;
+    for(const p of parts){const c=SP[p.s].cat;
+      if(c==='i'){p.vy+=.1*f;p.x+=p.vx*f;p.y+=p.vy*f;if(p.y>=ys){p.dead=true;addFlash(p.x,ys,'232,85,59',.25,7);
+        if(ION[p.s].nB&&st5.dots.length<700){const n=ION[p.s].nB;for(let k=0;k<n;k++){const z=Math.max(0,rpB()*(1+.45*(rnd()+rnd()+rnd()-1.5)));st5.dots.push([p.x+(rnd()-.5)*10,z]);}}
+        if(rnd()<.18+.05*S.V)spawn('Sis',p.x,ys-2,(rnd()-.5)*2,-1.6-rnd());}}
+      else if(c==='r'){lang_(p,f,.6,.97);p.x+=p.vx*f;p.y+=Math.max(p.vy,.6)*f;if(p.y>=ys){p.dead=true;addFlash(p.x,ys,'58,122,214',.25,6);}}
+      else if(c==='b'){p.x+=p.vx*f;p.y+=p.vy*f;p.vy+=.01*f;if(p.y<30)p.dead=true;}}
+    parts=parts.filter(p=>!p.dead);stepFx(0);},
+  draw(){const I=IL('s5'),r=rates5(),fl=Math.min(st5.film/1.3e15,12),ys=300-fl*6,sc=6;
+    ctx.fillStyle='#EDF1F5';for(let x=12;x<LW;x+=24)for(let y=12;y<LH;y+=24)ctx.fillRect(x,y,1.3,1.3);
+    const g=ctx.createLinearGradient(0,300,0,560);g.addColorStop(0,'#B7C0CE');g.addColorStop(1,'#8E97A6');ctx.fillStyle=g;ctx.fillRect(160,300,640,260);
+    if(fl>0){ctx.fillStyle='rgba(58,122,214,.55)';ctx.fillRect(160,ys,640,300-ys);txt(`${I.filmL} ≈ ${(st5.film/1.3e15).toFixed(1)} nm`,170,ys-10,{sz:10.5,w:600,c:'#1E4F8F'});}
+    ctx.fillStyle='rgba(37,99,235,.85)';for(const [x,z] of st5.dots){if(x<160||x>800)continue;ctx.fillRect(x-1,300+z*sc-1,2.2,2.2);}
+    const rp=rpB();pl([[160,300+rp*sc],[800,300+rp*sc]],'rgba(37,99,235,.5)',1,[5,4]);txt(`${I.rp} ≈ ${rp.toFixed(1)} nm`,806,300+rp*sc,{sz:9.5,mono:true,c:'#1E4F8F'});
+    txt(I.si,170,540,{sz:12,w:700,c:'#fff'});
+    pl([[820,300],[820,300+10*sc]],C.ink,2);txt('10 nm',826,300+5*sc,{sz:9.5,mono:true,c:C.ink});
+    drawParts();drawFx();
+    txt(`t = ${st5.t.toFixed(0)} s`,860,40,{sz:11,mono:true,w:600,c:C.purple,a:'right'});
+    txt('plasma ↓  (pulsed bias)',480,24,{sz:10,c:C.label,a:'center'});},
+  inst(){const I=IL('s5');return card('BALANCE',I.chart,`<div class="crow"><canvas class="chart" id="chA"></canvas></div><div class="stats">${statH('s5d',I.imp)}${statH('s5f',I.film)}${statH('s5s',I.sput)}</div>`)+
+    card('RECIPE','Surface',`<div class="ctls g2">${rng('r5v',I.V,.2,10,.1,S.V)}${rng('r5x',I.x,1,30,1,S.x)}${rng('r5w',I.pw,5,100,1,S.pw)}${rng('r5t',I.tgt,0,100,1,Math.round((Math.log10(S.tgt)-15)/2*100))}
+      <div class="seg-row"><button class="btn pri" id="b5p">${st5.run?I.pause:I.play}</button><button class="btn" id="b5r">${I.reset}</button></div></div>`);},
+  bind(){const I=IL('s5');bindRange('r5v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`,reset5);bindRange('r5x',()=>S.x,v=>S.x=v,()=>`${S.x} %`,reset5);
+    bindRange('r5w',()=>S.pw,v=>S.pw=v,()=>`${S.pw} µs`,reset5);bindRange('r5t',()=>Math.round((Math.log10(S.tgt)-15)/2*100),v=>S.tgt=Math.pow(10,15+v/50),()=>`${fmtE(S.tgt)} cm⁻²`,reset5);
+    $('b5p').onclick=e=>{st5.run=!st5.run;e.target.textContent=st5.run?I.pause:I.play;};$('b5r').onclick=()=>{reset5();$('b5p').textContent=I.pause;};},
+  chart(){const I=IL('s5');setStat('s5d',`${fmtE(Math.max(st5.D,1e12))}`,st5.state==='done'?'pass':st5.state==='sat'?'fail':'');setStat('s5f',`${(st5.film/1.3e15).toFixed(1)}<small> nm</small>`,st5.film>2.6e15?'fail':'');setStat('s5s',fmtE(Math.max(st5.sp,1e12)));
+    const dep=st5.film>1.3e15;setMsg(st5.state==='done'?(dep?I.dep:I.done):st5.state==='sat'?I.sat:dep?I.dep:I.run,st5.state==='sat'||dep?'warn':st5.state==='done'?'':'info');
+    if(!this.h||st5.t<.01)this.h=[];if(st5.t>0&&(!this.h.length||st5.t-this.h[this.h.length-1][0]>.5))this.h.push([st5.t,st5.D,st5.film,st5.sp]);
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:34,r:W-10,t:12,b:H-14},Tm=Math.max(60,st5.t*1.1),Dm=Math.max(S.tgt*1.3,st5.D*1.1,st5.film*1.1),X=t=>b.l+t/Tm*(b.r-b.l),Y=v=>b.b-v/Dm*(b.b-b.t);
+    gl(g,[[b.l,Y(S.tgt)],[b.r,Y(S.tgt)]],C.purple,1,[4,3]);gt(g,'target',b.r-2,Y(S.tgt)-7,{a:'right',sz:9,c:C.purple});
+    const h=this.h;if(h.length>1){gl(g,h.map(r=>[X(r[0]),Y(r[1])]),'#2563EB',2);gl(g,h.map(r=>[X(r[0]),Y(r[2])]),'#3A7AD6',1.5,[5,3]);gl(g,h.map(r=>[X(r[0]),Y(r[3])]),C.label,1.4);}
+    gt(g,'— in Si',b.l+4,b.t+2,{sz:9,w:600,c:'#2563EB'});gt(g,'- - film',b.l+56,b.t+2,{sz:9,w:600,c:'#3A7AD6'});gt(g,'— sputtered',b.l+100,b.t+2,{sz:9,w:600,c:C.label});
+    gl(g,[[b.l,b.b],[b.r,b.b]],'#CBD2DC',1);gt(g,'s',b.r,b.b+8,{a:'right',sz:9,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:`${S.rf} W`,bias:`−${S.V.toFixed(1)} kV · ${(duty()*100).toFixed(0)} %`,gas:`B₂H₆ ${S.x} %`};},
+};
+
+/* ---- 7 · Conformal doping ---- */
+const FIN={w:10,h:50};
+let confC={k:''};
+function conf(){const k=[S.mode,S.p,S.V,S.ds,S.gap,S.tilt,S.rf].join('|');if(confC.k===k)return confC;
+  const g=S.gap,h=FIN.h,NB=20,dz=h/NB,ion=new Float32Array(NB),N=30000;
+  const s0=Math.sqrt(TE/(2*S.V*1000)),sc=sChild(S.V,ne()),Pc=1-Math.exp(-sc/lamIon(S.p));
+  for(let i=0;i<N;i++){let th=Math.abs(s0*(rnd()+rnd()+rnd()-1.5)*1.4);if(rnd()<Pc)th=Math.abs(.38*(rnd()+rnd()+rnd()-1.5)*1.4);
+    const ph=rnd()*TAU,cp=Math.cos(ph),x=rnd()*g;if(Math.abs(cp)<1e-3)continue;const dist=cp>0?g-x:x,z=dist/(Math.tan(th)*Math.abs(cp)+1e-9);
+    if(z<h)ion[Math.floor(z/dz)]+=1;}
+  const prof=new Float32Array(NB),beam=new Float32Array(NB),tl=S.tilt*Math.PI/180,shB=tl>0?g/Math.tan(tl):1e9;
+  const ds=S.ds/100;
+  for(let i=0;i<NB;i++){const z=(i+.5)*dz,ri=ion[i]/2/dz/(N/g),rdep=.55*Math.exp(-z/(4*g)),rsp=.06*Math.sqrt(S.V)*(1-ds)*Math.exp(-z/(2*g));
+    prof[i]=(1-ds)*ri+ds*rdep+rsp;beam[i]=z<shB?Math.tan(tl)/2:0;}
+  const a=S.mode==='plad'?prof:beam,o=S.mode==='plad'?beam:prof;let avg=0;for(const v of a)avg+=v;avg/=NB;
+  confC={k,prof,beam,a,o,avg,bot:a[NB-1],shB,sig:s0*180/Math.PI,Pc};return confC;}
+SC[6]={legend:[],noLabels:true,
+  init(){parts=[];fx=[];this.ions=[];},
+  update(dt){const f=dt*60,r=conf();
+    if(rnd()<.7*f){let th,ph=rnd()<.5?0:Math.PI;if(S.mode==='plad'){th=rnd()<r.Pc?Math.abs(.38*(rnd()+rnd()-1)*1.6):r.sig*Math.PI/180*(rnd()-.5);ph=rnd()*TAU;}else{th=S.tilt*Math.PI/180;}
+      this.ions.push({x:150+rnd()*660,y:30,vx:Math.sin(th)*Math.cos(ph)*6,vy:Math.cos(th)*6});}
+    for(const p of this.ions){p.x+=p.vx*f*.6;p.y+=p.vy*f*.6;}
+    this.ions=this.ions.filter(p=>{if(p.y>540||p.x<130||p.x>830)return false;if(hitFin(p.x,p.y)){addFlash(p.x,p.y,'37,99,235',.25,6);return false;}return true;});stepFx(0);},
+  draw(){const I=IL('s6'),r=conf(),sc=6,gp=S.gap*sc/2,fw=FIN.w*sc,fh=FIN.h*sc,y0=220,yb=y0+fh,pitch=fw+S.gap*sc;
+    ctx.fillStyle='#EDF1F5';for(let x=12;x<LW;x+=24)for(let y=12;y<LH;y+=24)ctx.fillRect(x,y,1.3,1.3);
+    this.geo={y0,yb,fw,pitch};
+    ctx.fillStyle='#9AA3B2';ctx.fillRect(130,yb,700,560-yb);
+    for(let k=-3;k<=3;k++){const xc=480+k*pitch,x=xc-fw/2;if(x<130||x+fw>830)continue;
+      ctx.fillStyle='#B7C0CE';ctx.fillRect(x,y0,fw,fh);
+      ctx.fillStyle='rgba(37,99,235,.9)';ctx.fillRect(x,y0-3,fw,4);
+      const NB=r.a.length,hz=fh/NB;for(let i=0;i<NB;i++){const a=clamp(r.a[i]/.5,0,1);ctx.fillStyle=`rgba(37,99,235,${.08+.82*a})`;ctx.fillRect(x-3,y0+i*hz,4,hz+.5);ctx.fillRect(x+fw-1,y0+i*hz,4,hz+.5);}}
+    for(const p of this.ions){ctx.fillStyle='#E8553B';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,TAU);ctx.fill();}
+    drawFx();
+    txt(S.mode==='plad'?(lang==='ko'?'PLAD — Tilt 없음':'PLAD — no tilt'):(lang==='ko'?`빔라인 — ±${S.tilt}° Tilt (2회 주입)`:`Beamline — ±${S.tilt}° tilt (2 implants)`),480,36,{sz:13,w:700,a:'center',c:C.ink});
+    txt(`fin 10 × 50 nm · gap ${S.gap} nm`,480,56,{sz:10,mono:true,a:'center',c:C.muted});
+    if(S.mode==='beam'&&r.shB<FIN.h){const ysh=y0+r.shB*sc;pl([[150,ysh],[810,ysh]],C.coral,1,[4,3]);txt(`${I.shadow} ${r.shB.toFixed(0)} nm`,812,ysh-8,{sz:9.5,c:C.coral,a:'right'});}
+    pl([[850,y0],[850,y0+10*sc]],C.ink,2);txt('10 nm',856,y0+5*sc,{sz:9.5,mono:true,c:C.ink});},
+  inst(){const I=IL('s6');return card('CONFORMALITY',I.chart,`<div class="crow"><canvas class="chart" id="chA"></canvas></div><div class="stats">${statH('s6a',I.ratio)}${statH('s6b',I.bot)}${statH('s6c',I.ang)}</div>`)+
+    card('CONTROL',I.mode,`<div class="ctls g2"><div class="seg-row"><span class="k">${I.mode}</span>${seg('seg6',[['plad',I.plad],['beam',I.beam]],S.mode)}</div>
+      ${rng('r6p',I.p,0,100,1,pmap.to(S.p))}${rng('r6v',I.V,.2,10,.1,S.V)}${rng('r6d',I.ds,0,70,1,S.ds)}${rng('r6g',I.gap,10,60,1,S.gap)}${rng('r6t',I.tilt,0,30,1,S.tilt)}</div>`);},
+  bind(){bindSeg('seg6',v=>S.mode=v);bindRange('r6p',()=>pmap.to(S.p),v=>S.p=pmap.from(v),()=>`${S.p} mTorr`);bindRange('r6v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`);
+    bindRange('r6d',()=>S.ds,v=>S.ds=v,()=>`${S.ds} %`);bindRange('r6g',()=>S.gap,v=>S.gap=v,()=>`${S.gap} nm`);bindRange('r6t',()=>S.tilt,v=>S.tilt=v,()=>`${S.tilt}°`);},
+  chart(){const I=IL('s6'),r=conf();
+    setStat('s6a',r.avg.toFixed(2),r.avg>.2?'pass':'fail');setStat('s6b',r.bot.toFixed(2),r.bot>.1?'pass':'fail');
+    setStat('s6c',S.mode==='plad'?`${r.sig.toFixed(1)}° + ${(r.Pc*100).toFixed(0)}<small> % scattered</small>`:`${S.tilt}<small>° (fixed)</small>`);
+    setMsg(S.mode==='beam'?(r.shB<FIN.h?`${I.shadow} ${r.shB.toFixed(0)} nm`:I.none):`${I.ratio} ≈ ${r.avg.toFixed(2)}`,S.mode==='beam'&&r.shB<FIN.h?'warn':'info');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:34,r:W-10,t:12,b:H-14},NB=r.a.length,ym=Math.max(.6,...r.a,...r.o)*1.1,X=v=>b.l+v/ym*(b.r-b.l),Y=i=>b.t+(i+.5)/NB*(b.b-b.t);
+    for(let v=0;v<=ym;v+=.2){gl(g,[[X(v),b.t],[X(v),b.b]],C.line,1);gt(g,v.toFixed(1),X(v),b.b+8,{a:'center',sz:8.5,mono:true,c:C.label});}
+    gl(g,Array.from(r.o,(v,i)=>[X(v),Y(i)]),'rgba(148,163,184,.8)',1.4,[4,3]);gl(g,Array.from(r.a,(v,i)=>[X(v),Y(i)]),'#2563EB',2.2);
+    gt(g,`— ${S.mode==='plad'?I.plad:I.beam}`,b.r-4,b.t+4,{a:'right',sz:9,w:600,c:'#2563EB'});gt(g,`- - ${I.ghost}`,b.r-4,b.t+16,{a:'right',sz:9,c:C.label});
+    gt(g,`${I.top} 0 nm`,b.l+2,b.t-2,{sz:8.5,mono:true,c:C.label});gt(g,'50 nm ↓',b.l+2,b.b+8,{sz:8.5,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:S.mode==='plad'?`${S.rf} W`:null,bias:S.mode==='plad'?`−${S.V.toFixed(1)} kV`:null,gas:S.mode==='plad'?`B₂H₆ ${S.x} %`:'beamline B⁺'};},
+};
+function hitFin(x,y){const s=SC[6].geo;if(!s)return false;if(y>=s.yb)return true;if(y<s.y0-2)return false;
+  const k=Math.round((x-480)/s.pitch),xc=480+k*s.pitch;return Math.abs(x-xc)<=s.fw/2+1;}
+
+/* ---- 8 · Dosimetry ---- */
+const st7={t:0,Dm:0,Dt:0,h:[],done:false};
+function reset7(){Object.assign(st7,{t:0,Dm:0,Dt:0,h:[],done:false});}
+const gamma=E=>.6+1.1*Math.pow(E,.6);
+function cupRatio(){return S.supp?1.01:1+.7*gamma(S.V);}
+SC[7]={legend:['e','B2H5p','BH2p','Hep'],
+  init(){parts=[];fx=[];reset7();seedPlasma(24,22);this.cup=[];},
+  update(dt){const f=dt*60,ps=pulseState();this.ps=ps;
+    runPlasma(ps,f,{iHit:(p,r)=>{if(r==='F')addFlash(p.x,YB-1,'15,140,80',.4,10);else if(r==='W')addFlash(p.x,YB-1,'232,85,59',.25,7);}});
+    if(!st7.done){const rate=gIon()*duty()*bPerIon(),h=dt*6;st7.t+=h;st7.Dt+=rate*h;st7.Dm+=rate*cupRatio()*h;
+      if(st7.Dm>=S.dose){st7.done=true;}if(!st7.h.length||st7.t-st7.h[st7.h.length-1][0]>.4)st7.h.push([st7.t,st7.Dm,st7.Dt]);}
+    // cup inset particles
+    if(rnd()<.25*f)this.cup.push({x:820+(rnd()-.5)*20,y:190,vx:0,vy:2.2,t:'i'});
+    for(const p of this.cup){p.x+=p.vx*f;p.y+=p.vy*f;
+      if(p.t==='i'&&p.y>=345){p.dead=true;const n=Math.round(gamma(S.V));for(let k=0;k<n;k++)this.cup.push({x:p.x,y:343,vx:(rnd()-.5)*2,vy:-1.6-rnd()*1.4,t:'e',age:0});}
+      if(p.t==='e'){p.age+=dt;if(S.supp){p.vx+=(p.x<820?.12:-.12)*f;p.vy+=.09*f;if(p.y>344){p.dead=true;}}if(p.y<175)p.dead=true;}}
+    this.cup=this.cup.filter(p=>!p.dead).slice(-120);},
+  draw(){const ps=this.ps||pulseState(),I=IL('s7');drawBaseP({rf:true,rfI:ps.I,gas:true,esc:true,cool:true,p:S.p,pump:true,bias:!st7.done,biasOn:ps.on&&!st7.done,fcOn:!st7.done,fcHL:true});
+    if(!st7.done){drawSheathP(ps,ps.I);drawParts();}drawFx();
+    ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle=C.green;ctx.lineWidth=1.3;rr(728,160,222,226,10);ctx.fill();ctx.stroke();
+    pl([[690,398],[728,330]],'rgba(15,140,80,.6)',1,[3,3]);
+    txt(I.cup,839,176,{sz:10.5,w:700,a:'center',c:C.green});
+    ctx.fillStyle='#9AA3B2';ctx.fillRect(770,196,30,8);ctx.fillRect(840,196,30,8);ctx.fillRect(770,204,10,150);ctx.fillRect(860,204,10,150);ctx.fillRect(770,346,100,8);
+    ctx.fillStyle='#2F3646';ctx.fillRect(780,204,80,142);
+    if(S.supp){ctx.fillStyle='#C0392B';ctx.fillRect(756,230,12,90);ctx.fillStyle='#2563EB';ctx.fillRect(872,230,12,90);txt('N',762,276,{sz:9,w:700,a:'center',c:'#fff'});txt('S',878,276,{sz:9,w:700,a:'center',c:'#fff'});
+      for(let k=0;k<4;k++)pl([[768,244+k*20],[872,244+k*20]],'rgba(255,255,255,.18)',1,[2,4]);txt(I.mag,839,370,{sz:9,a:'center',c:C.muted});}
+    for(const p of this.cup){ctx.fillStyle=p.t==='i'?C.coral:'#E0A100';ctx.beginPath();ctx.arc(p.x,p.y,p.t==='i'?2.6:1.8,0,TAU);ctx.fill();}
+    txt(`● ${I.ion}`,744,370,{sz:9,c:C.coral});txt(`● ${I.sec}`,744,358,{sz:9,c:'#B38200'});},
+  inst(){const I=IL('s7');return card('DOSE',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL','Dosimetry',`<div class="ctls">${rng('r7d',I.dose,0,100,1,Math.round((Math.log10(S.dose)-15)/1.7*100))}${rng('r7v',I.V,.2,10,.1,S.V)}
+      <div class="seg-row"><span class="k">${I.supp}</span>${seg('seg7',[['on',I.on],['off',I.off]],S.supp?'on':'off')}<button class="btn" id="b7r">${I.restart}</button></div>
+      <div class="stats">${statH('s7g',I.g)}${statH('s7p',I.pi)}${statH('s7e',I.err)}</div></div>`);},
+  bind(){bindRange('r7d',()=>Math.round((Math.log10(S.dose)-15)/1.7*100),v=>S.dose=Math.pow(10,15+v*1.7/100),()=>`${fmtE(S.dose)} cm⁻²`,reset7);
+    bindRange('r7v',()=>S.V,v=>S.V=v,()=>`−${S.V.toFixed(1)} kV`,reset7);bindSeg('seg7',v=>{S.supp=v==='on';reset7();});$('b7r').onclick=reset7;},
+  chart(){const I=IL('s7'),cr=cupRatio(),err=(1/cr-1)*100;
+    setStat('s7g',gamma(S.V).toFixed(1));setStat('s7p',(1+gamma(S.V)).toFixed(1));setStat('s7e',`${err>=0?'+':''}${err.toFixed(0)}<small> %</small>`,Math.abs(err)<3?'pass':'fail');
+    setMsg(!st7.done?`${I.run} t = ${st7.t.toFixed(0)} s`:Math.abs(err)<3?`${I.ok} · ${I.tr} ${fmtE(st7.Dt)} cm⁻²`:`${I.bad} (${fmtE(st7.Dt)} cm⁻²)`,!st7.done?'info':Math.abs(err)<3?'':'warn');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:40,r:W-10,t:14,b:H-16},Tm=Math.max(20,S.dose/(gIon()*duty()*bPerIon())*1.15),Dm=S.dose*1.25,X=t=>b.l+t/Tm*(b.r-b.l),Y=v=>b.b-v/Dm*(b.b-b.t);
+    gl(g,[[b.l,Y(S.dose)],[b.r,Y(S.dose)]],C.purple,1,[4,3]);gt(g,'setpoint',b.r-2,Y(S.dose)-7,{a:'right',sz:9,c:C.purple});
+    for(let i=0;i<=4;i++){const t=Tm*i/4;gt(g,t.toFixed(0),X(t),b.b+9,{a:'center',sz:8.5,mono:true,c:C.label});}
+    const h=st7.h;if(h.length>1){gl(g,h.map(r=>[X(r[0]),Y(r[1])]),C.green,2);gl(g,h.map(r=>[X(r[0]),Y(r[2])]),C.coral,2,[5,3]);}
+    if(st7.done){gl(g,[[X(st7.t),b.t],[X(st7.t),b.b]],C.ink2,1,[2,3]);gt(g,'stop',X(st7.t)+3,b.b-8,{sz:9,w:600,c:C.ink2});}
+    gt(g,'— '+I.meas,b.l+4,b.t-2,{sz:9,w:600,c:C.green});gt(g,'- - '+I.true,b.l+140,b.t-2,{sz:9,w:600,c:C.coral});gt(g,'s',b.r,b.b+9,{a:'right',sz:9,mono:true,c:C.label});},
+  rd(){return{p:`${S.p} mTorr`,T:'25 °C',rf:st7.done?null:'pulsed',bias:st7.done?null:`−${S.V.toFixed(1)} kV`,gas:`B₂H₆ ${S.x} %`,slow:st7.done?null:slowF()};},
+};
+
+/* ---- 9 · After the implant ---- */
+const PH_DUR=[2,2.2,3,3.4,6,2.6];
+const st8={ph:0,t:0,wall:.5,I:1,pins:0,wx:0,waf:true,cool:true,esc:true,dop:.8};
+function enter8(ph){st8.ph=ph;st8.t=0;
+  if(ph===0){parts=[];Object.assign(st8,{I:1,pins:0,wx:0,waf:true,cool:true,esc:true,dop:.8});seedPlasma(14,10);}
+  if(ph===2){parts=[];Object.assign(st8,{I:0,cool:false});}
+  if(ph===3){Object.assign(st8,{esc:false,pins:1,cool:false});}
+  if(ph===4){parts=[];Object.assign(st8,{waf:false,pins:0,wx:0,I:0});if(!S.cond)st8.wall=Math.min(1,st8.wall+.08);}
+  if(ph===5){parts=[];st8.I=0;}
+  renderPhaseChips();}
+function renderPhaseChips(){const el=$('pc8');if(!el)return;el.querySelectorAll('.pc').forEach((b,i)=>b.className='pc'+(i===st8.ph?' on':i<st8.ph?' done':''));}
+SC[8]={get legend(){return st8.ph===4&&S.cond?['BH3','e']:st8.ph===0?['e','B2H5p']:[];},
+  init(){parts=[];fx=[];st8.wall=S.cond?.5:.2;enter8(0);},
+  update(dt){const f=dt*60,ph=st8.ph;st8.t+=dt;const ps=pulseState('on');ps.sB=4;ps.on=false;this.ps=ps;
+    if(ph===0){st8.I=Math.max(0,st8.I-dt*6);if(st8.t>.2)parts=parts.filter(p=>SP[p.s].cat!=='e'&&SP[p.s].cat!=='i');}
+    if(ph===1&&st8.t>.4)st8.cool=false;
+    if(ph===2){if(st8.t>.6&&st8.esc){st8.esc=false;addFlash(490,416,'112,48,160',.5,40);}st8.pins=clamp((st8.t-1)/1,0,1);}
+    if(ph===3){st8.wx=-Math.min(420,st8.t*170);if(st8.wx<=-420)st8.waf=false;}
+    if(ph===4&&S.cond){st8.I=Math.min(.7,st8.I+dt);st8.wall+=(.5-st8.wall)*Math.min(1,dt*.8);
+      if(rnd()<.5*f&&count('BH3')<40)spawn('BH3',X0+12+rnd()*30,176+rnd()*20,1+rnd(),(rnd()-.5));
+      for(const p of parts){if(p.s==='BH3'&&(p.x<X0+8||p.x>X1-8)&&rnd()<.2){p.dead=true;addFlash(p.x,p.y,'217,119,6',.3,7);}}}
+    if(ph===4&&!S.cond)st8.I=0;
+    for(const p of parts){const c=SP[p.s].cat;if(c==='e'||c==='i')continue;lang_(p,f,.8,.95);p.x+=p.vx*f;p.y+=p.vy*f;boxR(p,X0,X1,YT+3,YB-4);}
+    parts=parts.filter(p=>!p.dead);
+    if(st8.t>PH_DUR[ph])enter8((ph+1)%6);},
+  draw(){const ph=st8.ph,ps=this.ps||pulseState('on');
+    drawBaseP({rf:ph===0&&st8.I>.01||ph===4&&S.cond,rfI:st8.I,gas:ph===0||ph===4&&S.cond,esc:st8.esc,cool:st8.cool,wallB:st8.wall,p:ph<=1||ph===4&&S.cond?S.p:'< 1 mTorr',pump:true,
+      wafer:st8.waf,pins:st8.pins,wx:st8.wx,slit:ph===3,doped:st8.dop});
+    if(st8.I>.01)drawPlasma({sT:3,sB:4,expT:0,expB:0},st8.I);drawParts();drawFx();
+    if(ph===4&&S.cond)txt('B₂H₆ plasma → stable B coat on walls',XC,262,{sz:13,w:700,c:'#9A5B00',a:'center'});},
+  inst(){const I=IL('s8');return card('SEQUENCE',I.chart,`<canvas class="chart" id="chA"></canvas>`)+
+    card('CONTROL',I.cond,`<div class="ctls"><div class="phase-chips" id="pc8">${I.phases.map((p,i)=>`<button class="pc" data-i="${i}">${i+1} · ${p}</button>`).join('')}</div>
+      <div class="seg-row"><span class="k">Condition</span>${seg('seg8',[['on',I.on],['off',I.off]],S.cond?'on':'off')}</div>
+      <div class="stats two">${statH('s8w',I.wall)}${statH('s8d','10th wafer')}</div></div>`);},
+  bind(){$('pc8').querySelectorAll('.pc').forEach(b=>b.onclick=()=>enter8(+b.dataset.i));bindSeg('seg8',v=>{S.cond=v==='on';});renderPhaseChips();},
+  chart(){const I=IL('s8');setStat('s8w',`${(st8.wall*100).toFixed(0)}<small> %</small>`,S.cond?'':'fail');setStat('s8d',S.cond?'≈ ±0.5 %':'≈ +6 %',S.cond?'pass':'fail');
+    setMsg(st8.ph===4&&!S.cond?I.skip:I.msg[st8.ph],st8.ph===4&&!S.cond?'warn':'info');
+    const k=chartCtx('chA');if(!k)return;const{g,W,H}=k,b={l:34,r:W-8,t:10,b:H-16},mid=b.t+(b.b-b.t)*.48,N=15,X=i=>b.l+(i+.5)/N*(b.r-b.l);
+    const wl=[],dev=[];for(let i=0;i<N;i++){const w=S.cond?.5:Math.min(1,.15+.07*i);wl.push(w);const nz=[.2,-.15,.25,-.2][i%4];dev.push(S.cond?nz:(i===0?-4:0)+(w-.5)*14+nz);}
+    const Yc=v=>mid-6-v*(mid-6-b.t-8);gt(g,I.wall,b.l,b.t+2,{sz:9,c:C.label});
+    gl(g,wl.map((v,i)=>[X(i),Yc(v)]),'#D97706',2);wl.forEach((v,i)=>{g.fillStyle='#D97706';g.beginPath();g.arc(X(i),Yc(v),2.4,0,TAU);g.fill();});
+    const y0=mid+(b.b-mid)/2,Yd=v=>y0-v/8*((b.b-mid)/2-2);gl(g,[[b.l,y0],[b.r,y0]],'#CBD2DC',1);gt(g,I.dev,b.l,mid+6,{sz:9,c:C.label});
+    dev.forEach((v,i)=>{g.fillStyle=Math.abs(v)>2?C.coral:C.green;const y=Yd(clamp(v,-8,8));g.fillRect(X(i)-5,Math.min(y,y0),10,Math.max(1,Math.abs(y-y0)));});
+    for(let i=0;i<N-2;i+=2)gt(g,String(i+1),X(i),b.b+9,{a:'center',sz:8.5,mono:true,c:C.label});gt(g,I.wafer,b.r,b.b+9,{a:'right',sz:8.5,c:C.label});},
+  rd(){const ph=st8.ph;return{p:ph<=1||ph===4&&S.cond?`${S.p} mTorr`:'< 1 mTorr',T:'25 °C',rf:ph===0&&st8.I>.01||ph===4&&S.cond?'CW':null,gas:ph===4&&S.cond||ph===0?'B₂H₆ / He':null};},
+};
+
+/* ---- 10 · Takeaways ---- */
+const TKI=9;
+SC[9]={legend:[],cls:'none',init(){parts=[];fx=[];},draw(){},inst(){return'';},rd(){return{p:'—',T:'—'};}};
+function renderTK(){const k=L().tk;
+  $('stageHtml').innerHTML=`<div class="tk-hero"><div><h2>${k.h}</h2><p>${k.p}</p></div><div class="tk-btns"><button class="btn pri" id="tkb1">${k.btn1}</button><button class="btn" id="tkb2">${k.btn2}</button></div></div>
+  <div class="tk-grid">
+    <div class="tk-sec"><h4>${k.sPr}</h4><div class="pr-list">${k.pr.map(([a,b],i)=>`<div class="pr"><span class="n">${i+1}</span><div><b>${a}</b><span>${b}</span></div></div>`).join('')}</div></div>
+    <div class="tk-sec"><h4>${k.sWin}</h4>${k.win.map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join('')}<div class="tk-note">${k.winNote}</div></div>
+    <div class="tk-sec" style="grid-column:1/-1;overflow-x:auto"><h4>${k.sTab}</h4><table class="tk-table"><thead><tr>${k.th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${k.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="tk-sec"><h4>${k.sMyth}</h4><div class="myths">${k.myths.map(([a,b])=>`<div class="myth-row"><span class="x">${a}</span><span class="a">→</span><span class="o">${b}</span></div>`).join('')}</div></div>
+    <div class="tk-sec"><h4>${k.sLim}</h4>${k.lim.map(([a,b])=>`<div class="lim-row"><span>${a}</span><span class="a">→</span><span>${b}</span></div>`).join('')}</div>
+  </div>`;
+  const q=`?lang=${lang}`;$('tkb1').onclick=()=>window.open('./ccp_oxide_etching_v5.html'+q,'_blank','noopener');$('tkb2').onclick=()=>window.open('./icp_al_etch_v5.html'+q,'_blank','noopener');}
+
+function openPop(src,cap){$('popImg').src=src;$('popCap').textContent=cap;$('pop').classList.add('show');}
+function closePop(){$('pop').classList.remove('show');}
+$('pop').addEventListener('click',e=>{if(e.target.id==='pop'||e.target.id==='popX')closePop();});
+
+/* ============================== UI SHELL ============================== */
+const ICON={
+  try:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9l5 12 1.8-5.2L21 14z"/><path d="M7.2 2.2L8 5.1"/><path d="M5.1 8L2.2 7.2"/><path d="M14 4.1L12 6"/><path d="M6 12l-1.9 2"/></svg>',
+  myth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+};
+const RMAP=[null,3,4,5,5,5,5,6,'d','all'];
+let lastRec='',lastRd='',lastMsg='';
+function renderRecipe(){const R=L().recipe;let on=RMAP[cur];
+  if(on==='d')on=[6,7,7,8,9,9][st8.ph];
+  const key=lang+'|'+on;if(key===lastRec)return;lastRec=key;
+  $('recipe').innerHTML=`<span class="recipe-k">${L().recipeK}</span>`+R.map((r,i)=>`${i?'<span class="rp-sep">›</span>':''}<span class="rp ${on==='all'?'done':i===on?'on':(on!=null&&i<on?'done':'')}">${r}</span>`).join('');}
+function setMsg(s,cls){const k=s+'|'+cls;if(k===lastMsg)return;lastMsg=k;const m=$('msg');m.textContent=s||'';m.className='msg '+(cls||'');}
+function setReadouts(){const r=SC[cur].rd?SC[cur].rd():null,R=L().rd;if(!r)return;
+  let h=`<span class="rd"><b>${R.p}</b>${r.p}</span><span class="rd"><b>${R.T}</b>${r.T}</span>`;
+  if(cur!==TKI){h+=`<span class="rd ${r.rf?'on':''}"><b>${R.rf}</b>${r.rf||R.off}</span>`;h+=`<span class="rd ${r.bias?'on':''}"><b>${R.bias}</b>${r.bias||R.off}</span>`;}
+  if(r.gas)h+=`<span class="rd"><b>${R.gas}</b>${r.gas}</span>`;if(r.slow)h+=`<span class="rd slow">${R.slow} ${r.slow}</span>`;
+  if(h!==lastRd){$('readouts').innerHTML=h;lastRd=h;}}
+let lastLeg='';
+function renderLegend(){const keys=SC[cur].legend||[],sp=L().sp;const k=lang+keys.join();if(k===lastLeg)return;lastLeg=k;
+  $('legend').innerHTML=keys.map(s=>{const d=SP[s];const cls=d.cat==='i'?'ion':'';return`<span class="lg"><i class="${cls}" style="background:${d.c}"></i>${sp[s]}</span>`;}).join('');
+  $('lblBtn').style.display=keys.length&&!SC[cur].noLabels?'':'none';}
+function renderInst(){const sc=SC[cur],el=$('inst'),h=sc.inst?sc.inst():'';el.innerHTML=h;el.className='inst'+(sc.cls&&sc.cls!=='none'?' '+sc.cls:'');el.style.display=h?'':'none';sc.bind&&sc.bind();}
+function renderSide(){const s=L().steps[cur],n=L().steps.length;
+  $('chap').textContent=L().chapters[s.ch];$('scount').textContent=`${String(cur+1).padStart(2,'0')} ${L().of} ${n}`;
+  $('sTitle').innerHTML=s.title;$('sLead').innerHTML=cur===TKI?L().tk.p:s.lead;
+  let body=s.body;
+  if(cur===0)body+=`<div class="parts">${Object.keys(L().parts).map(id=>`<button class="part ${pinPart===id?'on':''}" data-p="${id}">${L().parts[id][0]}</button>`).join('')}</div>`;
+  if(cur===TKI)body=`<div class="parts">${L().steps.slice(0,TKI).map((t,i)=>`<button class="part" data-go="${i}">${String(i+1).padStart(2,'0')} · ${t.title}</button>`).join('')}</div>`;
+  $('sBody').innerHTML=body;
+  $('sCo').innerHTML=s.co.map(([k,t])=>`<div class="co ${k}">${ICON[k]}<div><span class="tag">${L().tags[k]}</span>${t}</div></div>`).join('');
+  $('sDd').innerHTML=s.dd.map(d=>`<details class="dd"><summary><span class="db">${L().dd}</span><span class="dt">${d.t}</span><span class="chev">▼</span></summary><div class="dd-in">${d.b}</div></details>`).join('');
+  $('sBody').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pinPart=pinPart===b.dataset.p?null:b.dataset.p;$('sBody').querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p===pinPart));tipPinned();});
+  $('sBody').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+  $('prog').style.width=((cur+1)/n*100)+'%';
+  $('prevBtn').disabled=cur===0;$('nextBtn').disabled=cur===n-1;$('prevBtn').textContent=L().prev;$('nextBtn').textContent=L().next;$('kbd').textContent=L().kbd;
+  $('pills').querySelectorAll('.pill').forEach(p=>p.classList.toggle('on',+p.dataset.i===cur));}
+function renderPills(){let h='',prev=-1;L().steps.forEach((s,i)=>{if(prev!==-1&&s.ch!==prev)h+='<span class="pill-gap"></span>';prev=s.ch;h+=`<button class="pill" data-i="${i}" title="${s.title.replace(/"/g,'&quot;')}">${i+1}</button>`;});
+  $('pills').innerHTML=h;$('pills').querySelectorAll('.pill').forEach(b=>b.onclick=()=>go(+b.dataset.i));}
+function tipPinned(){if(cur!==0||!pinPart){showTip(null);return;}const p=partById(pinPart),[x,y,w]=p.r[0];showTip(pinPart,OX+(x+w/2)*RS,OY+y*RS);}
+function enterScene(keepInst){fx=[];SC[cur].init();lastLeg='';renderLegend();if(!keepInst)renderInst();}
+function go(i){const n=L().steps.length;if(i<0||i>=n)return;cur=i;hoverPart=null;if(i!==0)pinPart=null;showTip(null);setMsg('','');S.paused=false;
+  $('stageHtml').classList.toggle('show',i===TKI);if(i===TKI)renderTK();
+  enterScene();renderSide();renderRecipe();setReadouts();$('sideScroll').scrollTop=0;}
+function setLang(l){lang=l;document.documentElement.lang=l;$('btnEN').classList.toggle('active',l==='en');$('btnKO').classList.toggle('active',l==='ko');
+  $('hTitle').textContent=L().title;$('hSub').textContent=L().sub;$('lblBtn').textContent=L().labels;lastRec=lastRd=lastLeg=lastMsg='';
+  renderPills();renderSide();renderInst();renderRecipe();renderLegend();setReadouts();if(cur===TKI)renderTK();if(cur===0)tipPinned();}
+
+$('btnEN').onclick=()=>setLang('en');$('btnKO').onclick=()=>setLang('ko');
+$('prevBtn').onclick=()=>go(cur-1);$('nextBtn').onclick=()=>go(cur+1);
+$('lblBtn').onclick=()=>{S.labels=!S.labels;$('lblBtn').classList.toggle('on',S.labels);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();return;}const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(e.key==='ArrowRight'){go(cur+1);e.preventDefault();}if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault();}});
+cv.addEventListener('mousemove',e=>{if(cur!==0){cv.style.cursor='default';return;}const r=cv.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,x=(sx-OX)/RS,y=(sy-OY)/RS;
+  hoverPart=partAt(x,y);cv.style.cursor=hoverPart?'pointer':'default';if(hoverPart)showTip(hoverPart,sx,sy);else tipPinned();});
+cv.addEventListener('mouseleave',()=>{hoverPart=null;tipPinned();});
+cv.addEventListener('click',e=>{if(cur!==0)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-OX)/RS,y=(e.clientY-r.top-OY)/RS,id=partAt(x,y);
+  pinPart=id&&id!==pinPart?id:null;$('sBody').querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===pinPart));});
+
+/* ---------- main loop ---------- */
+let last=performance.now(),rdT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;time+=dt;frameN++;
+  const sc=SC[cur],run=!(sc.pausable&&S.paused);
+  if(run){pp=(pp+dt/PA)%1;phase+=dt*TAU*.5;}
+  if(cur!==TKI){beginFrame();if(sc.update&&run)sc.update(dt);if(run)stepFx(dt);sc.draw();}
+  if(sc.chart)sc.chart(dt);
+  rdT+=dt;if(rdT>.15){rdT=0;setReadouts();if(cur===8){renderRecipe();renderLegend();}}
+  requestAnimationFrame(loop);}
+setLang(/[?&]lang=ko/.test(location.search)?'ko':'en');go(0);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(loop));
+</script>
+</body>
+</html>

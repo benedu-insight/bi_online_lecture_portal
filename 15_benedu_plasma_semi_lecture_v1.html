@@ -687,7 +687,7 @@ const UI = {
     hTitle: 'Semiconductor Plasma Process',
     eraAll: '전체', eraCCP: 'CCP 공정', eraICP: 'ICP 공정', eraRPS: 'Remote Plasma',
     eraLabels: { ccp: 'CCP 플라즈마 공정', icp: 'ICP 플라즈마 공정', rps: 'Remote Plasma Source' },
-    eraRanges: { ccp: 'PE-CVD · Dry Etch · PVD', icp: 'High-Density Etch', rps: 'Microwave / ECR / ICP' },
+    eraRanges: { ccp: 'PE-CVD · Dry Etch · PVD', icp: 'High-Density Etch · Plasma Doping', rps: 'Microwave / ECR / ICP' },
     eraNames:  { ccp: 'CCP (Capacitively Coupled Plasma)', icp: 'ICP (Inductively Coupled Plasma)', rps: 'Remote Plasma Source' },
     sectionTheory: '핵심 개념 및 공정 원리',
     sectionContext: '이 공정은 반도체 어디에 쓰일까?',
@@ -705,7 +705,7 @@ const UI = {
     hTitle: 'Semiconductor Plasma Process',
     eraAll: 'All', eraCCP: 'CCP', eraICP: 'ICP', eraRPS: 'Remote Plasma',
     eraLabels: { ccp: 'CCP Plasma Process', icp: 'ICP Plasma Process', rps: 'Remote Plasma Source' },
-    eraRanges: { ccp: 'PE-CVD · Dry Etch · PVD', icp: 'High-Density Etch', rps: 'Microwave / ECR / ICP' },
+    eraRanges: { ccp: 'PE-CVD · Dry Etch · PVD', icp: 'High-Density Etch · Plasma Doping', rps: 'Microwave / ECR / ICP' },
     eraNames:  { ccp: 'CCP (Capacitively Coupled Plasma)', icp: 'ICP (Inductively Coupled Plasma)', rps: 'Remote Plasma Source' },
     sectionTheory: 'Key Concepts & Process Principles',
     sectionContext: 'Where Does This Process Fit in the Chip?',
@@ -845,7 +845,7 @@ const SLIDES_KO = [
       'V_{DC,ICP} \\approx -10 \\text{ to } -100\\,V \\;\\; (\\text{Bias RF}) \\quad \\ll \\quad V_{DC,CCP} \\approx -200 \\text{ to } -500\\,V \\;\\; (A_g/A_p)',
     ],
     classroom: `ICP in Dry Etch 공정 이해 점검:\n1. Chapter 2(CCP Etch)와 Chapter 4(ICP Etch) 모두 V_DC로 이온을 가속하지만, V_DC를 만드는 메커니즘과 그 크기가 어떻게 다른지 설명하세요.\n2. "Source RF만 있고 Bias RF가 없는 ICP"에서 Chuck의 전위는 왜 −수~20V의 Floating Potential에 불과합니까?\n3. Al + 3Cl· → AlCl₃ 반응이 SiO₂ + 4F· → SiF₄ 반응과 비교하여 "이온 충격 없이도 자발적으로 진행"되는 이유는 무엇입니까?\n4. BCl₃가 Cl₂/Ar과 함께 사용되는 이유 두 가지(Cl· 공급 외)를 설명하세요.\n5. ICP의 Source RF·Bias RF "독립 제어"가 실제 공정 레시피 설계에서 어떤 실용적 장점을 제공합니까?`,
-    connections: ['m31', 'm32', 'm35'],
+    connections: ['m31', 'm32', 'm35', 'm36'],
   },
 
   // ── Chapter 5: Remote Plasma Source ─────────────────────────
@@ -876,6 +876,32 @@ const SLIDES_KO = [
     ],
     classroom: `Remote Plasma Source 공정 이해 점검:\n1. Chapter 1~4(CCP/ICP)와 Chapter 5(RPS)의 가장 근본적인 구조적 차이는 무엇이며, 그 차이가 V_DC·Sheath·이온 충격의 존재 여부에 어떤 영향을 미칩니까?\n2. Downstream Duct가 "이온/전자는 재결합으로 제거하고 라디칼만 통과시키는 필터" 역할을 할 수 있는 이유를 재결합 시간 척도 관점에서 설명하세요.\n3. RPS에는 왜 Matcher와 Bias 전원이 존재하지 않습니까? Chapter 4(ICP)의 "Source RF + Bias RF" 구조와 비교하세요.\n4. O· + CₓHᵥ → CO₂ + H₂O 반응이 "등방적(Isotropic)"인 이유는 무엇이며, 이것이 PR Ashing에 적합한 이유는 무엇입니까?\n5. 동일한 RPS 플랫폼이 PR Ashing(O₂ 기반)과 Chamber Plasma Cleaning(NF₃ 기반)에 모두 사용될 수 있는 이유는 무엇입니까?`,
     connections: ['m31', 'm32', 'm34'],
+  },
+
+  // ── Chapter 6: Plasma Doping (PLAD) ─────────────────────────
+  {
+    id: 'm36', chapter: 'Chapter 6', era: 'icp',
+    name: 'Plasma Doping (PLAD)',
+    nameKr: 'Plasma Doping (PLAD) — 웨이퍼를 Plasma에 담그는 이온주입',
+    period: 'ICP형 RF Source · 펄스 DC Bias · 질량 분석 없는 주입 · Faraday Dosimetry · Conformal Doping',
+    tags: ['PLAD', 'Ion Implant', 'Pulsed DC Bias', 'B₂H₆', 'Conformal Doping', 'VIISta PLAD'],
+    quote: 'Chapter 4의 ICP는 Source RF와 Bias RF로 밀도와 에너지를 나눴습니다. PLAD는 그 Bias를 RF가 아닌 kV급 펄스 DC로 바꿉니다 — 막을 깎기 위해서가 아니라, 이온을 실리콘 안에 심기 위해서입니다.',
+    quoteAttr: '— 반도체 이온주입 공정 기초 (Ion Implantation Process Fundamentals)',
+    bio: `<b>Plasma Doping (PLAD)</b>은 이온 소스·분석 자석·빔라인 없이, <b>웨이퍼를 도펀트 가스(B₂H₆, AsH₃, PH₃ 등) Plasma 안에 담그고</b> 웨이퍼 Platen에 <b>음(−)의 펄스 DC 전압(약 −0.1 ~ −10 kV)</b>을 걸어 Sheath를 건너는 이온을 실리콘 안으로 직접 주입하는 이온주입 방식입니다.\n\n<b>왜 PLAD인가?</b> 빔라인 주입기는 이온을 수 m 수송해야 하므로, 저에너지(sub-keV~수 keV)에서는 공간전하 때문에 빔 전류가 급감합니다. DRAM Poly·Contact 도핑처럼 <b>저에너지·초고도즈(10¹⁶ cm⁻²급)</b> 공정이나, FinFET 측벽처럼 <b>빔을 향하지 않는 면</b>을 도핑해야 하는 3D 구조에서 이 한계가 두드러집니다. PLAD는 이온이 수 mm~수 cm의 Sheath만 건너면 되므로 웨이퍼 전면에 높은 도즈율을 얻는 대신, <b>질량 분석을 포기</b>합니다 — Plasma 안의 모든 양이온(B₂H₅⁺, BH₂⁺, H⁺, He⁺ …)이 함께 주입됩니다.\n\n<b>Chapter 4와의 연결:</b> RF는 상부 ICP형 안테나에서 Plasma 밀도만 정하고, 이온 에너지는 하부 Platen의 <b>펄스 DC</b>가 직접 정합니다. Blocking Capacitor도, Self-Bias도 없습니다. 이번 챕터의 시뮬레이터는 공개 정보를 바탕으로 한 <b>Applied Materials VIISta® PLAD 계열 교육용 모델</b>로, 펄스 Sheath 확장, 붕소 원자당 에너지 분포, 잔류 도즈(주입·증착·Sputter), Fin Conformal 도핑, Faraday Dosimetry까지 다룹니다.`,
+    theories: [
+      { year: '챔버 구조', name: 'ICP형 RF Source + 펄스 DC Platen — 이온 소스가 없는 주입기', desc: '상부 유전체 창 위 RF 안테나가 유도 방전으로 Plasma 생성(펄스 모드, 웨이퍼 Bias와 동기). 하부 Platen(ESC)은 고전압 펄스 모듈레이터에 연결되어 −0.1 ~ −10 kV 펄스를 받음. 웨이퍼 옆 환형 Faraday Cup이 이온을 세어 Closed-loop로 도즈를 제어. 분석 자석·가속관·스캔 장치가 없음.' },
+      { year: '플라즈마 생성', name: 'B₂H₆ / He 화학 — 모든 이온이 주입된다', desc: 'e⁻ + B₂H₆ → B₂H₅⁺ + H + 2e⁻ (해리성 이온화), e⁻ + B₂H₆ → 2BH₃ (Radical → 붕소 막 증착). RF 파워가 높을수록 해리가 진행되어 B⁺·BH₂⁺ 비율 증가. 질량 필터가 없으므로 가스·희석·파워 선택이 곧 "빔 선택"이며, H⁺·He⁺처럼 Anneal 때 빠져나가는 무해한 부산물이 되도록 설계.' },
+      { year: '펄스 DC Bias', name: 'Matrix Sheath → Child Sheath, 그리고 왜 펄스인가', desc: '펄스가 걸리면 전자가 수 ns 안에 밀려나 이온 Matrix Sheath(s₀ = √(2ε₀V/en))가 남고, 1 µs 이내에 Child Sheath(1 kV에서 약 8 mm, 10 kV에서 약 4–5 cm)로 확장. 연속 DC가 아닌 펄스(수십 µs, kHz)를 쓰는 이유: 절연 표면 Charging·Arc 억제, 웨이퍼 발열 제어(Duty Factor), Off 구간 전자에 의한 중화. 이온 에너지는 펄스 전압이 직접 결정 — RF Self-Bias와 달리 평탄부는 거의 단일 에너지.' },
+      { year: '도즈 & 형상', name: '잔류 도즈 · 에너지 분포 · Conformality · Dosimetry', desc: '분자 이온은 질량비로 에너지를 나눔(B₂H₅⁺ → B당 0.41·eV). 두꺼운 Sheath 안의 전하교환 충돌이 저에너지 꼬리와 넓은 입사각을 만들어, Tilt 없이도 Fin 측벽에 도달(측벽/상면 < 1). 표면에서는 주입 + 증착 Knock-in − Sputter의 균형으로 잔류 도즈가 포화. kV 이온은 2차 전자를 여러 개 방출(γ > 1)하므로 Platen 전류가 아닌 자기 억제 Faraday Cup으로 도즈를 계수.' },
+    ],
+    showSim: 'plad',
+    equations: [
+      'E_{B} = E_{ion}\\cdot\\dfrac{m_{B}}{M_{ion}} \\qquad (B_2H_5^{+} \\rightarrow 0.41\\,eV,\\;\\; BH_2^{+} \\rightarrow 0.85\\,eV)',
+      's_{0} = \\sqrt{\\dfrac{2\\varepsilon_0 V}{e\\,n}} \\qquad s_{Child} \\approx 0.47\\,\\lambda_D\\left(\\dfrac{2V}{T_e}\\right)^{3/4}',
+      'I_{platen} = I_{ion}\\,(1+\\gamma) \\qquad \\Delta V_{charge} \\approx \\dfrac{J_{ion}\\, t_{pulse}}{C}',
+    ],
+    classroom: `Plasma Doping (PLAD) 공정 이해 점검:\n1. Chapter 4(ICP Etch)의 Bias RF와 PLAD의 펄스 DC Bias를 비교하세요. 왜 식각은 RF Bias를, PLAD는 DC 펄스를 쓰는지 웨이퍼 표면 절연막·이온 에너지 분포 관점에서 설명하세요.\n2. 빔라인 주입기가 sub-keV·고도즈 공정에서 생산성이 떨어지는 이유를 Child–Langmuir 법칙(J ∝ V^3/2)으로 설명하고, PLAD가 이를 어떻게 피하는지 설명하세요.\n3. 질량 분석이 없는 PLAD에서 원치 않는 이온(H⁺, He⁺, 벽 재료)의 영향을 줄이는 방법 세 가지를 드세요.\n4. 같은 −2 kV 펄스라도 붕소 원자가 여러 에너지로 도착하는 이유 세 가지는 무엇입니까?\n5. Platen 전류로 도즈를 계산하면 왜 틀립니까? 자기 억제형 Faraday Cup이 이 문제를 어떻게 해결합니까?\n6. 빔라인의 ±Tilt 주입과 PLAD가 Fin 측벽을 도핑하는 방식의 차이를 그림자 효과(간격/tan θ)로 설명하세요.`,
+    connections: ['m34', 'm32', 'm35'],
   },
 ];
 
@@ -992,7 +1018,7 @@ const SLIDES_EN = [
       'V_{DC,ICP} \\approx -10 \\text{ to } -100\\,V \\;\\; (\\text{Bias RF}) \\quad \\ll \\quad V_{DC,CCP} \\approx -200 \\text{ to } -500\\,V \\;\\; (A_g/A_p)',
     ],
     classroom: `ICP in Dry Etch Process Comprehension Check:\n1. Both Chapter 2 (CCP Etch) and Chapter 4 (ICP Etch) use V_DC to accelerate ions, but how do the mechanisms that produce V_DC — and its magnitude — differ?\n2. In an ICP with Source RF only (no Bias RF), why does the chuck potential sit at only a few to ~20 V (the floating potential)?\n3. Why does Al + 3Cl· → AlCl₃ proceed "spontaneously even without ion bombardment," compared with SiO₂ + 4F· → SiF₄?\n4. Name two reasons BCl₃ is used alongside Cl₂/Ar (beyond simply supplying Cl·).\n5. What practical advantage does ICP's "independent control" of Source RF and Bias RF provide when designing a real process recipe?`,
-    connections: ['m31', 'm32', 'm35'],
+    connections: ['m31', 'm32', 'm35', 'm36'],
   },
   {
     id: 'm35', chapter: 'Chapter 5', era: 'rps', name: 'Remote Plasma Source',
@@ -1020,6 +1046,29 @@ const SLIDES_EN = [
     ],
     classroom: `Remote Plasma Source Process Comprehension Check:\n1. What is the most fundamental structural difference between Chapters 1–4 (CCP/ICP) and Chapter 5 (RPS), and how does it affect the presence of V_DC, sheath, and ion bombardment?\n2. Explain, in terms of recombination timescales, why the downstream duct can act as "a filter that removes ions/electrons via recombination while passing radicals."\n3. Why does RPS have no matcher and no bias supply? Compare with Chapter 4's "Source RF + Bias RF" structure.\n4. Why is the O· + CₓHᵥ → CO₂ + H₂O reaction "isotropic," and why does that suit PR ashing?\n5. Why can the same RPS platform be used for both PR ashing (O₂-based) and chamber plasma cleaning (NF₃-based)?`,
     connections: ['m31', 'm32', 'm34'],
+  },
+  {
+    id: 'm36', chapter: 'Chapter 6', era: 'icp', name: 'Plasma Doping (PLAD)',
+    nameKr: 'Plasma Doping (PLAD) — Ion Implantation with the Wafer in the Plasma',
+    period: 'ICP-type RF Source · Pulsed DC Bias · Implant without Mass Analysis · Faraday Dosimetry · Conformal Doping',
+    tags: ['PLAD', 'Ion Implant', 'Pulsed DC Bias', 'B₂H₆', 'Conformal Doping', 'VIISta PLAD'],
+    quote: 'Chapter 4\'s ICP split density and energy between Source RF and Bias RF. PLAD replaces that bias with kV-level pulsed DC — not to etch a film, but to plant ions inside the silicon.',
+    quoteAttr: '— Ion Implantation Process Fundamentals',
+    bio: `<b>Plasma Doping (PLAD)</b> implants ions without an ion source, analyzer magnet or beamline. The <b>wafer is immersed in a dopant plasma</b> (B₂H₆, AsH₃, PH₃ …), and a <b>negative pulsed DC voltage (about −0.1 to −10 kV)</b> on the wafer platen pulls the ions across the sheath directly into the silicon.\n\n<b>Why PLAD?</b> A beamline implanter must transport ions over metres, so at low energy (sub-keV to a few keV) space charge makes the beam current collapse. That limit hurts most in <b>low-energy, ultra-high-dose (~10¹⁶ cm⁻²)</b> steps such as DRAM poly and contact doping, and in 3D structures where surfaces that <b>do not face the beam</b> — fin sidewalls — must be doped. In PLAD the ions only cross a sheath of millimetres to centimetres, giving a high dose rate over the whole wafer at once — at the price of <b>no mass analysis</b>: every positive ion in the plasma (B₂H₅⁺, BH₂⁺, H⁺, He⁺ …) is implanted.\n\n<b>Link to Chapter 4:</b> RF from an ICP-type antenna above the chamber sets only the plasma density; the ion energy comes directly from the <b>pulsed DC</b> on the platen below — no blocking capacitor, no self-bias. This chapter's simulator is a <b>teaching model of an Applied Materials VIISta® PLAD-type tool</b> built from public information, covering pulsed-sheath expansion, the energy per boron atom, retained dose (implant, deposition, sputtering), conformal fin doping and Faraday dosimetry.`,
+    theories: [
+      { year: 'Chamber Structure', name: 'ICP-type RF Source + Pulsed DC Platen — an Implanter without an Ion Source', desc: 'An RF antenna above a dielectric window creates the plasma inductively (pulsed mode, synchronized with the wafer bias). The platen (ESC) below is driven by a high-voltage pulse modulator at −0.1 to −10 kV. Annular Faraday cups beside the wafer count ions for closed-loop dose control. There is no analyzer magnet, acceleration column or scanner.' },
+      { year: 'Plasma Generation', name: 'B₂H₆ / He Chemistry — Every Ion Gets Implanted', desc: 'e⁻ + B₂H₆ → B₂H₅⁺ + H + 2e⁻ (dissociative ionization); e⁻ + B₂H₆ → 2BH₃ (radicals → boron film deposition). Higher RF power raises dissociation and the B⁺ / BH₂⁺ share. With no mass filter, choosing gas, dilution and power is the "beam selection", designed so that by-products such as H⁺ and He⁺ are harmless and leave during anneal.' },
+      { year: 'Pulsed DC Bias', name: 'Matrix Sheath → Child Sheath, and Why Pulse at All', desc: 'When a pulse starts, electrons are pushed away within nanoseconds, leaving an ion matrix sheath (s₀ = √(2ε₀V/en)) that grows within a microsecond into a Child sheath (~8 mm at 1 kV, ~4–5 cm at 10 kV). Pulses of tens of µs at kHz, not continuous DC, limit charging and arcing on insulating surfaces, control wafer heating (duty factor) and let electrons neutralize charge between pulses. The pulse voltage sets the ion energy directly — unlike an RF self-bias, the flat top is nearly mono-energetic.' },
+      { year: 'Dose & Profile', name: 'Retained Dose · Energy Spread · Conformality · Dosimetry', desc: 'Molecular ions share energy by mass (B₂H₅⁺ → 0.41·eV per B). Charge-exchange collisions in the thick sheath add a low-energy tail and wide angles, so ions reach fin sidewalls without tilting (sidewall/top < 1). At the surface, implant + knocked-in deposition − sputtering sets a saturating retained dose. kV ions release several secondary electrons each (γ > 1), so the dose is counted with magnetically suppressed Faraday cups, not platen current.' },
+    ],
+    showSim: 'plad',
+    equations: [
+      'E_{B} = E_{ion}\\cdot\\dfrac{m_{B}}{M_{ion}} \\qquad (B_2H_5^{+} \\rightarrow 0.41\\,eV,\\;\\; BH_2^{+} \\rightarrow 0.85\\,eV)',
+      's_{0} = \\sqrt{\\dfrac{2\\varepsilon_0 V}{e\\,n}} \\qquad s_{Child} \\approx 0.47\\,\\lambda_D\\left(\\dfrac{2V}{T_e}\\right)^{3/4}',
+      'I_{platen} = I_{ion}\\,(1+\\gamma) \\qquad \\Delta V_{charge} \\approx \\dfrac{J_{ion}\\, t_{pulse}}{C}',
+    ],
+    classroom: `Plasma Doping (PLAD) Comprehension Check:\n1. Compare the Bias RF of Chapter 4 (ICP etch) with the pulsed DC bias of PLAD. Why does etching use RF bias while PLAD uses DC pulses? Answer in terms of insulating surface films and the ion energy distribution.\n2. Using the Child–Langmuir law (J ∝ V^3/2), explain why beamline implanters lose throughput in sub-keV, high-dose steps, and how PLAD avoids the problem.\n3. With no mass analysis, give three ways PLAD limits the effect of unwanted ions (H⁺, He⁺, wall material).\n4. Give three reasons why boron atoms arrive with several energies even under the same −2 kV pulse.\n5. Why is a dose computed from platen current wrong, and how does a magnetically suppressed Faraday cup fix it?\n6. Using the shadowing depth (gap / tan θ), explain how beamline ±tilt implants and PLAD differ in doping fin sidewalls.`,
+    connections: ['m34', 'm32', 'm35'],
   },
 ];
 
@@ -1473,6 +1522,19 @@ function renderDetail(slide) {
         <iframe class="sim-embed-frame" src="sims/remote_plasma_v5.html?lang=${isEn ? 'en' : 'ko'}" title="Remote Plasma Source Ashing Simulator" loading="lazy"></iframe>
         <div class="sim-embed-foot">
           <a href="sims/remote_plasma_v5.html?lang=${isEn ? 'en' : 'ko'}" target="_blank" rel="noopener">${isEn ? 'Open simulator in new tab ↗' : '새 탭에서 시뮬레이터 열기 ↗'}</a>
+        </div>
+      </div>`;
+  } else if (slide.showSim === 'plad') {
+    simEmbedHtml = `
+      <div class="section-title">${T.sectionSim}</div>
+      <div class="sim-embed-wrap">
+        <div class="sim-embed-header">
+          <span class="sim-embed-badge">SIMULATOR</span>
+          <span class="sim-embed-title">${isEn ? 'PLAD: B₂H₆ Pulsed-Bias Implant Lab (VIISta PLAD-type)' : 'PLAD: B₂H₆ 펄스 Bias 주입 실험실 (VIISta PLAD 계열)'}</span>
+        </div>
+        <iframe class="sim-embed-frame" src="sims/plad_viista_v5.html?lang=${isEn ? 'en' : 'ko'}" title="Plasma Doping (PLAD) Simulator" loading="lazy"></iframe>
+        <div class="sim-embed-foot">
+          <a href="sims/plad_viista_v5.html?lang=${isEn ? 'en' : 'ko'}" target="_blank" rel="noopener">${isEn ? 'Open simulator in new tab ↗' : '새 탭에서 시뮬레이터 열기 ↗'}</a>
         </div>
       </div>`;
   }
