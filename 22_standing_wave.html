@@ -3271,6 +3271,8 @@ function initVSWRSim() {
   const NFONT = '11px "JetBrains Mono",monospace';
 
   function drawAll() {
+    // 다른 토픽으로 넘어가 캔버스가 사라졌으면 루프를 멈춘다
+    if (!swCanvas.isConnected) { vswrAnim = null; return; }
     const gamma   = parseFloat(gammaSlider.value);
     document.getElementById('vswr-gamma-val').textContent = gamma.toFixed(2);
     const vswr    = gamma < 1.0 ? (1+gamma)/(1-gamma) : Infinity;
@@ -3396,6 +3398,7 @@ function navigateTo(id) {
   if (waveAnim) { cancelAnimationFrame(waveAnim); waveAnim=null; }
   if (bcAnim) { cancelAnimationFrame(bcAnim); bcAnim=null; }
   if (swAnim) { cancelAnimationFrame(swAnim); swAnim=null; }
+  if (vswrAnim) { cancelAnimationFrame(vswrAnim); vswrAnim=null; }
 
   currentId = id;
   currentTab = 'diagram';
@@ -3420,6 +3423,7 @@ function setLang(lang) {
   if (waveAnim) { cancelAnimationFrame(waveAnim); waveAnim=null; }
   if (bcAnim) { cancelAnimationFrame(bcAnim); bcAnim=null; }
   if (swAnim) { cancelAnimationFrame(swAnim); swAnim=null; }
+  if (vswrAnim) { cancelAnimationFrame(vswrAnim); vswrAnim=null; }
   currentLang = lang;
   document.getElementById('btn-ko').classList.toggle('active', lang==='ko');
   document.getElementById('btn-en').classList.toggle('active', lang==='en');
